@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kanda – Sri Lanka hiking trails</title>
+<title>Nature Path – Sri Lanka hiking trails</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
 :root{--ink:#14262B;--tea:#2F6B45;--clay:#B4512B}
@@ -9,7 +9,7 @@
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:radial-gradient(120% 60% at 50% 0,#C9E0EA 0,#E4EEEB 45%,#EEF2EF 100%) fixed;overflow-x:hidden}
 .home{padding:calc(env(safe-area-inset-top,0px) + 22px) 18px calc(env(safe-area-inset-bottom,0px) + 100px);max-width:560px;margin:0 auto}
 header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
-h1{font:700 40px/1 Georgia,serif;margin:0;letter-spacing:-1px}header p{margin:8px 0 0;color:#46605F;font-size:14px}
+h1{font:700 34px/1 Georgia,serif;margin:0;letter-spacing:-1px}header p{margin:8px 0 0;color:#46605F;font-size:14px}
 .lite-btn{border:0;background:rgba(255,255,255,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:20px;padding:9px 13px;font-size:12px;color:var(--ink);box-shadow:0 6px 14px -8px rgba(20,38,43,.5)}
 .tilt{perspective:900px;margin-bottom:22px;animation:rise .7s cubic-bezier(.2,.8,.2,1) both,float 6s ease-in-out infinite;animation-delay:calc(var(--i)*.12s),calc(var(--i)*-1.4s)}
 @keyframes rise{from{opacity:0}}@keyframes float{50%{transform:translateY(-6px)}}
@@ -52,16 +52,25 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 #rform>div{background:#fff;border-radius:22px;padding:18px;width:100%;max-width:420px}
 #rform input,#rform select,#rform textarea{width:100%;margin:6px 0 10px;padding:11px;border:1px solid #b8c7c7;border-radius:12px;font:inherit}
 #rform h3{margin:0 0 6px;font:700 20px Georgia,serif}
+#pp{display:none;position:absolute;inset:0;background:rgba(20,38,43,.5);z-index:9;align-items:flex-end}
+.pin{background:#F4F7F6;border-radius:24px 24px 0 0;max-height:82%;overflow:auto;padding:16px;width:100%}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.ph b{font:700 18px Georgia,serif}.ph button{border:0;border-radius:12px;padding:8px 12px;background:#fff;box-shadow:0 2px 0 #c3d0d0}
+#pf{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}#pf span{background:#fff;border-radius:14px;padding:7px 12px;font-size:13px;box-shadow:0 2px 0 #c3d0d0}#pf span.on{background:var(--tea);color:#fff}
+.pc{background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:12px;box-shadow:0 12px 20px -14px rgba(20,38,43,.6)}
+.pc h4{margin:0;font:700 17px Georgia,serif}.pm{font-size:12px;color:#46605F;margin:4px 0}.pd{font-size:14px;margin:6px 0}
+.tag{display:inline-block;background:#B7872A;color:#fff;border-radius:8px;padding:2px 7px;font-size:11px;font-weight:600;margin-right:6px}
+.pa{display:flex;gap:6px;margin-top:8px}.pa a{flex:1;text-align:center;text-decoration:none;color:var(--ink);background:#EEF3F2;border-radius:12px;padding:10px 4px;font-size:13px;font-weight:600;box-shadow:0 2px 0 #c3d0d0}
+.pnote{font-size:11px;color:#6a7d7b;margin:4px 0 0}
 </style></head><body>
 <main class="home" id="home">
-<header><div><h1>Kanda</h1><p>Sri Lanka hiking trails in 3D</p></div><button class="lite-btn" id="lite">Battery saver: off</button></header>
+<header><div><h1>Nature Path</h1><p>Sri Lanka hiking trails in 3D</p></div><button class="lite-btn" id="lite">Battery saver: off</button></header>
 <div id="list"></div><h3 id="myh">My recordings</h3><div id="mine"></div><button class="go fab" id="recbtn">● Record a trail</button></main>
 <section id="mapScreen"><div id="map"></div>
 <div class="top"><button class="pill" id="back">Back</button><div class="pill title" id="ttl"></div><button class="pill" id="d3">3D</button></div>
 <div class="sheet"><div id="warn"></div>
 <div class="grid"><div><b id="s1">–</b><span id="l1">Distance</span></div><div><b id="s2">–</b><span id="l2">Climb</span></div><div><b id="s3">–</b><span id="l3">Est. time</span></div><div><b id="s4">–</b><span id="l4">Highest</span></div></div>
 <div id="drv"></div><canvas id="prof"></canvas>
-<div class="row"><button class="go" id="start">Start hike</button><button class="alt" id="near">Nearby help</button></div></div></section>
+<div class="row"><button class="go" id="start">Start hike</button><button class="alt" id="near">Nearby help</button><button class="alt" id="stay">Stays &amp; gear</button></div></div><div id="pp"><div class="pin"><div class="ph"><b>Stays &amp; gear near <span id="pt"></span></b><button id="px">Close</button></div><div id="pf"><span data-f="all" class="on">All</span><span data-f="stay">Stay</span><span data-f="gear">Camping gear</span><span data-f="food">Food</span></div><div id="pl"></div><p class="pnote">Partner listings are paid placements. Emergency places (police, hospital) are always shown separately under Nearby help.</p></div></div></section>
 <section id="recScreen"><div id="rmap"></div>
 <div class="top"><button class="pill" id="rback">Back</button><div class="pill title">Record a trail</div></div>
 <div class="sheet"><div id="rinfo">Press Start when you begin walking.</div>
@@ -189,7 +198,7 @@ a.unshift({id:Date.now(),name:$("nm").value.trim()||"My trail",diff:$("fd").valu
 store(a);try{localStorage.removeItem(DR)}catch(e){}$("rform").style.display="none";$("fn").value="";closeRec();renderMine()};
 $("fdis").onclick=()=>{if(confirm("Discard this recording?")){try{localStorage.removeItem(DR)}catch(e){}$("rform").style.display="none";closeRec()}};
 $("rback").onclick=()=>{if(R.on||R.c.length){if(!confirm("Leave? An unfinished recording is kept as a draft."))return;draft()}stopR();closeRec()};
-const gpx=r=>`<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Kanda" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(r.name)}</name></metadata>${(r.w||[]).map(w=>`<wpt lat="${w.lat}" lon="${w.lon}"><name>${esc(w.type)}</name></wpt>`).join("")}<trk><name>${esc(r.name)}</name><trkseg>${r.c.map(p=>`<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt>`).join("")}</trkseg></trk></gpx>`;
+const gpx=r=>`<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Nature Path" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(r.name)}</name></metadata>${(r.w||[]).map(w=>`<wpt lat="${w.lat}" lon="${w.lon}"><name>${esc(w.type)}</name></wpt>`).join("")}<trk><name>${esc(r.name)}</name><trkseg>${r.c.map(p=>`<trkpt lat="${p[1]}" lon="${p[0]}"><ele>${p[2]}</ele></trkpt>`).join("")}</trkseg></trk></gpx>`;
 const kml=r=>`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(r.name)}</name>${(r.w||[]).map(w=>`<Placemark><name>${esc(w.type)}</name><Point><coordinates>${w.lon},${w.lat},0</coordinates></Point></Placemark>`).join("")}<Placemark><name>${esc(r.name)}</name><LineString><altitudeMode>absolute</altitudeMode><coordinates>${r.c.map(p=>p.join(",")).join(" ")}</coordinates></LineString></Placemark></Document></kml>`;
 function dl(n,x,t){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([x],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function renderMine(){const a=load();$("myh").style.display=a.length?"block":"none";
@@ -200,4 +209,16 @@ else if(b.dataset.a=="g")dl(r.name.replace(/\W+/g,"_")+".gpx",gpx(r),"applicatio
 else if(b.dataset.a=="k")dl(r.name.replace(/\W+/g,"_")+".kml",kml(r),"application/vnd.google-earth.kml+xml");
 else if(confirm("Delete \""+r.name+"\"? This cannot be undone.")){store(a.filter(x=>x!==r));renderMine()}};
 renderMine();
+
+let P=[],pfilt="all";
+fetch("partners.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{if(Array.isArray(j))P=j}).catch(()=>{});
+const TL={stay:"Stay",gear:"Camping gear",food:"Food"};
+function renderP(){const c=(watch!=null&&me)?me.getLngLat():{lng:cur.c[cur.p||0][0],lat:cur.c[cur.p||0][1]};
+$("pt").textContent=watch!=null&&me?"you":cur.name;
+const L=P.filter(p=>pfilt=="all"||p.type==pfilt).map(p=>({p,d:dist([c.lng,c.lat],[p.lon,p.lat])})).sort((a,b)=>(!!b.p.featured-!!a.p.featured)||a.d-b.d).slice(0,12);
+$("pl").innerHTML=L.length?L.map(({p,d})=>{const ph=String(p.phone||"").replace(/[^\d+]/g,""),wa=String(p.whatsapp||"").replace(/\D/g,"");
+return `<div class="pc"><h4>${esc(p.name)}</h4><div class="pm"><span class="tag">${p.featured?"Featured partner":"Partner"}</span>${TL[p.type]||esc(p.type)} · ${(d/1000).toFixed(1)} km away${p.price?" · "+esc(p.price):""}</div><div class="pd">${esc(p.desc||"")}</div><div class="pa">${ph?`<a href="tel:${ph}">Call</a>`:""}${wa?`<a href="https://wa.me/${wa}?text=${encodeURIComponent("Hi, I found you on Nature Path.")}" target="_blank" rel="noopener">WhatsApp</a>`:""}<a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank" rel="noopener">Directions</a></div></div>`}).join(""):'<div class="pm">No partners listed here yet.</div>'}
+$("stay").onclick=()=>{renderP();$("pp").style.display="flex"};
+$("px").onclick=()=>$("pp").style.display="none";
+$("pf").onclick=e=>{const f=e.target.dataset.f;if(!f)return;pfilt=f;[...$("pf").children].forEach(x=>x.classList.toggle("on",x.dataset.f==f));renderP()};
 </script></body></html>
