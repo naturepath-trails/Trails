@@ -69,19 +69,23 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 .mdl h3{margin:0 0 6px;font:700 20px Georgia,serif}.msg{font-size:13px;color:#46605F;min-height:18px;margin-bottom:8px}.mdl .row{margin-top:6px}
 #pv{display:none;position:fixed;inset:0;background:#000;z-index:40;align-items:center;justify-content:center}#pv img{max-width:100%;max-height:100%}
 .maplibregl-ctrl-top-right{top:calc(env(safe-area-inset-top,0px) + 62px)!important}
+.sosb{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:6;background:#C62828;color:#fff;border:0;border-radius:22px;padding:10px 16px;font:700 14px system-ui;box-shadow:0 8px 16px -8px rgba(0,0,0,.6),0 0 0 3px rgba(255,255,255,.85)}
+.row a.tl{flex:1;text-align:center;text-decoration:none;border-radius:16px;padding:14px 8px;font:600 15px system-ui;background:#fff;color:var(--ink);box-shadow:0 5px 0 #c3d0d0}
+.wd{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #e3ebea;font-size:14px}.wn{font-size:15px;margin:6px 0 10px}
+.wadv{background:#FFF4E5;border-radius:12px;padding:10px;font-size:13px;margin-top:10px;line-height:1.45}
 </style></head><body>
 <main class="home" id="home">
 <header><div><h1>Nature Path</h1><p>Sri Lanka hiking trails in 3D</p></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="lite-btn" id="lite">Battery saver: off</button><button class="lite-btn" id="acct">Log in</button></div></header>
 <div id="list"></div><h3 id="myh">My recordings</h3><div id="mine"></div><h3 id="ch" class="sh">Community trails</h3><div id="comm"></div><h3 id="ah" class="sh">Admin: waiting for approval</h3><div id="adm"></div><button class="go fab" id="recbtn">● Record a trail</button></main>
 <section id="mapScreen"><div id="map"></div>
 <div class="top"><button class="pill" id="back">Back</button><div class="pill title" id="ttl"></div><button class="pill" id="lyr">Street</button><button class="pill" id="d3">3D</button></div>
-<div class="sheet"><div id="warn"></div>
+<button class="sosb" id="sos1">SOS</button><div class="sheet"><div id="warn"></div>
 <div class="grid"><div><b id="s1">–</b><span id="l1">Distance</span></div><div><b id="s2">–</b><span id="l2">Climb</span></div><div><b id="s3">–</b><span id="l3">Est. time</span></div><div><b id="s4">–</b><span id="l4">Highest</span></div></div>
 <div id="drv"></div><div id="strip"></div><button class="lite-btn" id="rep" style="display:none;margin-bottom:8px">Report this trail</button><canvas id="prof"></canvas>
-<div class="row"><button class="go" id="start">Start hike</button><button class="alt" id="near">Nearby help</button><button class="alt" id="stay">Stays &amp; gear</button></div></div><div id="pp"><div class="pin"><div class="ph"><b>Stays &amp; gear near <span id="pt"></span></b><button id="px">Close</button></div><div id="pf"><span data-f="all" class="on">All</span><span data-f="stay">Stay</span><span data-f="gear">Camping gear</span><span data-f="food">Food</span></div><div id="pl"></div><p class="pnote">Partner listings are paid placements. Emergency places (police, hospital) are always shown separately under Nearby help.</p></div></div></section>
+<div class="row"><button class="go" id="start">Start hike</button><button class="alt" id="near">Nearby help</button><button class="alt" id="stay">Stays &amp; gear</button></div><div class="row" style="margin-top:10px"><button class="alt" id="wx">Weather &amp; sunset</button></div></div><div id="pp"><div class="pin"><div class="ph"><b>Stays &amp; gear near <span id="pt"></span></b><button id="px">Close</button></div><div id="pf"><span data-f="all" class="on">All</span><span data-f="stay">Stay</span><span data-f="gear">Camping gear</span><span data-f="food">Food</span></div><div id="pl"></div><p class="pnote">Partner listings are paid placements. Emergency places (police, hospital) are always shown separately under Nearby help.</p></div></div></section>
 <section id="recScreen"><div id="rmap"></div>
 <div class="top"><button class="pill" id="rback">Back</button><div class="pill title">Record a trail</div></div>
-<div class="sheet"><div id="rinfo">Press Start when you begin walking.</div>
+<button class="sosb" id="sos2">SOS</button><div class="sheet"><div id="rinfo">Press Start when you begin walking.</div>
 <div class="grid"><div><b id="r1">0.00 km</b><span>Distance</span></div><div><b id="r2">0 m</b><span>Climb</span></div><div><b id="r3">00:00</b><span>Time</span></div><div><b id="r4">0</b><span>Points</span></div></div>
 <div id="wpp"><span>Viewpoint</span><span>Water</span><span>Hazard</span><span>Rest spot</span><span>Other</span></div>
 <div class="row"><button class="go" id="rmain">Start</button><button class="alt" id="rwp">Waypoint</button><button class="alt" id="rfin">Finish</button></div></div>
@@ -89,6 +93,17 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 <div class="row"><button class="go" id="fsave">Save</button><button class="alt" id="fdis">Discard</button></div></div></div></section>
 <div class="mdl" id="auth"><div><h3>Nature Path account</h3><label>Email<input id="ae" type="email" autocomplete="email"></label><label>Password (6+ characters)<input id="ap" type="password" autocomplete="current-password"></label><label>Display name (for new accounts)<input id="an"></label><div class="msg" id="am"></div><div class="row"><button class="go" id="aIn">Log in</button><button class="alt" id="aUp">Sign up</button></div><div class="row"><button class="alt" id="aX">Cancel</button></div></div></div>
 <div class="mdl" id="shr"><div><h3>Share: <span id="sht"></span></h3><p style="font-size:13px;color:#46605F;margin:4px 0 8px">Your trail is reviewed before others can see it. Add up to 8 photos you took yourself. Photos are resized and their location data is removed. Please avoid photos where people can be recognised unless they agreed.</p><input id="sf" type="file" accept="image/*" multiple><div class="msg" id="sm"></div><div class="row"><button class="go" id="sgo">Upload</button><button class="alt" id="sx">Cancel</button></div></div></div>
+<div class="mdl" id="sosm"><div><h3 style="color:#C62828">Emergency SOS</h3><div class="msg" id="sosl">Getting your location…</div>
+<textarea id="sost" rows="6" readonly style="width:100%;padding:10px;border:1px solid #b8c7c7;border-radius:12px;font:inherit;margin-bottom:10px"></textarea>
+<label>Emergency contact number (saved on this phone only)<input id="sosn" type="tel" placeholder="077 123 4567"></label>
+<div class="row"><button class="go" id="sosw">WhatsApp</button><button class="go" id="soss">SMS</button></div>
+<div class="row" style="margin-top:10px"><button class="alt" id="sosc">Copy</button><button class="alt" id="soshare">Share…</button></div>
+<div class="row" style="margin-top:10px"><a class="tl" href="tel:119">Call Police 119</a><a class="tl" href="tel:1990">Ambulance 1990</a></div>
+<p class="pnote" style="margin:10px 0">This does not alert rescue services by itself. You need phone signal. In the mountains an SMS often goes through when a call does not. Always tell someone you trust your plan before a hike.</p>
+<div class="row"><button class="alt" id="sosx">Close</button></div></div></div>
+<div class="mdl" id="wxm"><div><h3>Weather: <span id="wxt"></span></h3><div id="wxb"></div>
+<p class="pnote" style="margin:10px 0">Mountain weather changes fast. Check again before you start. Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>. Temperatures are adjusted to the trail's highest point.</p>
+<div class="row"><button class="alt" id="wxx">Close</button></div></div></div>
 <div id="pv"><img alt=""></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -286,4 +301,39 @@ $("strip").onclick=e=>{if(e.target.tagName=="IMG"){$("pv").firstChild.src=e.targ
 const LY=["Street","Topo","Satellite"];let lyi=0;
 function setLy(){if(!map||!map.getLayer("topo"))return;const n=LY[lyi],v=k=>n==k?"visible":"none";map.setLayoutProperty("osm","visibility",v("Street"));map.setLayoutProperty("topo","visibility",v("Topo"));map.setLayoutProperty("sat","visibility",v("Satellite"));map.setLayoutProperty("hill","visibility",v("Street"));$("lyr").textContent=n}
 $("lyr").onclick=()=>{lyi=(lyi+1)%3;setLy()};
+
+const go=u=>{const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()};
+let sosPos=null;
+function sosMsg(){const p=sosPos;if(!p)return"EMERGENCY - I need help. (My GPS location is not available yet.)\nSent from Nature Path";
+return "EMERGENCY - I need help!\nMy location: https://maps.google.com/?q="+p.lat.toFixed(6)+","+p.lon.toFixed(6)+"\nGPS: "+p.lat.toFixed(5)+", "+p.lon.toFixed(5)+(p.acc?" (accuracy ±"+Math.round(p.acc)+" m)":"")+(p.alt!=null?"\nAltitude: "+Math.round(p.alt)+" m":"")+"\nTime: "+new Date().toLocaleString()+"\nSent from Nature Path"}
+const sosUpd=()=>$("sost").value=sosMsg();
+function sosFallback(){let l=null;if(me&&watch!=null){const g=me.getLngLat();l={lat:g.lat,lon:g.lng}}else if(R.c.length){const q=R.c[R.c.length-1];l={lat:q[1],lon:q[0],alt:q[2]}}
+if(l){sosPos=l;$("sosl").textContent="Using your last known location (not a fresh GPS fix)."}else $("sosl").textContent="Could not get your location. Move to open sky and try again.";sosUpd()}
+function openSos(){sosPos=null;try{$("sosn").value=localStorage.getItem("np_sos")||""}catch(e){}$("sosm").style.display="flex";$("sosl").textContent="Getting your location…";sosUpd();
+if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{sosPos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,alt:p.coords.altitude};$("sosl").textContent="Location found (±"+Math.round(p.coords.accuracy)+" m).";sosUpd()},sosFallback,{enableHighAccuracy:true,timeout:12000,maximumAge:30000});else sosFallback()}
+const sosNum=()=>{const v=$("sosn").value;try{localStorage.setItem("np_sos",v)}catch(e){}let d=v.replace(/\D/g,"");if(d.startsWith("0"))d="94"+d.slice(1);return d};
+$("sos1").onclick=openSos;$("sos2").onclick=openSos;$("sosx").onclick=()=>$("sosm").style.display="none";
+$("sosw").onclick=()=>{const d=sosNum();go("https://wa.me/"+d+"?text="+encodeURIComponent(sosMsg()))};
+$("soss").onclick=()=>{const d=sosNum();go("sms:"+(d?"+"+d:"")+"?&body="+encodeURIComponent(sosMsg()))};
+$("sosc").onclick=async()=>{try{await navigator.clipboard.writeText(sosMsg());$("sosl").textContent="Copied. Paste it into any chat app."}catch(e){$("sost").select();document.execCommand("copy")}};
+$("soshare").onclick=()=>{if(navigator.share)navigator.share({text:sosMsg()}).catch(()=>{});else $("sosl").textContent="Sharing is not available here. Use Copy."};
+const WC={0:"Clear sky",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",56:"Freezing drizzle",57:"Freezing drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",66:"Freezing rain",67:"Freezing rain",71:"Light snow",73:"Snow",75:"Heavy snow",77:"Snow grains",80:"Rain showers",81:"Rain showers",82:"Heavy rain showers",85:"Snow showers",86:"Snow showers",95:"Thunderstorm",96:"Thunderstorm, hail",99:"Thunderstorm, hail"};
+const hhmm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+async function openWx(){const t=cur,pt=t.c[t.p||0];$("wxt").textContent=t.name;$("wxm").style.display="flex";$("wxb").textContent="Loading weather…";
+const el=t.hi>0?"&elevation="+Math.round(t.hi):"";
+const u="https://api.open-meteo.com/v1/forecast?latitude="+pt[1]+"&longitude="+pt[0]+el+"&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=3";
+try{const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json(),c=j.current,d=j.daily;
+const sr=d.sunrise[0].slice(11,16),ss=d.sunset[0].slice(11,16),sm=+ss.slice(0,2)*60+ +ss.slice(3,5),est=Math.round((t.km/5+t.gain/600)*60);
+let h=`<div class="wn"><b>Now: ${Math.round(c.temperature_2m)}°C</b> (feels like ${Math.round(c.apparent_temperature)}°C) · ${WC[c.weather_code]||""}<br>Wind ${Math.round(c.wind_speed_10m)} km/h · rain now ${c.precipitation} mm</div>`;
+for(let i=0;i<d.time.length;i++){const dn=i?new Date(d.time[i]+"T12:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"}):"Today";
+h+=`<div class="wd"><span>${dn}<br><small>${WC[d.weather_code[i]]||""}</small></span><span style="text-align:right">${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°<br><small>rain ${d.precipitation_probability_max[i]}% · ${d.precipitation_sum[i]} mm</small></span></div>`}
+h+=`<div class="wn" style="margin-top:10px">Sunrise ${sr} · Sunset <b>${ss}</b><br>This route takes about ${est} min. To finish before sunset with a 30 min margin, start by <b>${hhmm(sm-est-30)}</b>.</div>`;
+const a=[],code=d.weather_code[0];
+if(code>=95)a.push("Thunderstorm risk today. Avoid summits and open ridges, and consider postponing.");
+if(d.precipitation_probability_max[0]>=60||d.precipitation_sum[0]>=10)a.push("Rain is likely. Rocks and roots get slippery, leeches are more active and streams can rise quickly. Wear shoes with good grip.");
+if(c.wind_speed_10m>=35)a.push("Strong wind. Expect gusts on the ridge.");
+if(code==45||code==48)a.push("Fog can hide the path. Stay on the track and use the live map.");
+if(!a.length)a.push("No major weather warnings in the forecast. Still carry water, a rain jacket and a torch.");
+h+='<div class="wadv">'+a.join("<br><br>")+"</div>";$("wxb").innerHTML=h}catch(e){$("wxb").textContent="Could not load the weather. Check your internet connection and try again."}}
+$("wx").onclick=openWx;$("wxx").onclick=()=>$("wxm").style.display="none";
 </script></body></html>
