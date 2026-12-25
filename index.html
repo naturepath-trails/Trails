@@ -68,12 +68,13 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 .mdl input,.mdl select{width:100%;margin:6px 0 10px;padding:11px;border:1px solid #b8c7c7;border-radius:12px;font:inherit}
 .mdl h3{margin:0 0 6px;font:700 20px Georgia,serif}.msg{font-size:13px;color:#46605F;min-height:18px;margin-bottom:8px}.mdl .row{margin-top:6px}
 #pv{display:none;position:fixed;inset:0;background:#000;z-index:40;align-items:center;justify-content:center}#pv img{max-width:100%;max-height:100%}
+.maplibregl-ctrl-top-right{top:calc(env(safe-area-inset-top,0px) + 62px)!important}
 </style></head><body>
 <main class="home" id="home">
 <header><div><h1>Nature Path</h1><p>Sri Lanka hiking trails in 3D</p></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="lite-btn" id="lite">Battery saver: off</button><button class="lite-btn" id="acct">Log in</button></div></header>
 <div id="list"></div><h3 id="myh">My recordings</h3><div id="mine"></div><h3 id="ch" class="sh">Community trails</h3><div id="comm"></div><h3 id="ah" class="sh">Admin: waiting for approval</h3><div id="adm"></div><button class="go fab" id="recbtn">● Record a trail</button></main>
 <section id="mapScreen"><div id="map"></div>
-<div class="top"><button class="pill" id="back">Back</button><div class="pill title" id="ttl"></div><button class="pill" id="d3">3D</button></div>
+<div class="top"><button class="pill" id="back">Back</button><div class="pill title" id="ttl"></div><button class="pill" id="lyr">Street</button><button class="pill" id="d3">3D</button></div>
 <div class="sheet"><div id="warn"></div>
 <div class="grid"><div><b id="s1">–</b><span id="l1">Distance</span></div><div><b id="s2">–</b><span id="l2">Climb</span></div><div><b id="s3">–</b><span id="l3">Est. time</span></div><div><b id="s4">–</b><span id="l4">Highest</span></div></div>
 <div id="drv"></div><div id="strip"></div><button class="lite-btn" id="rep" style="display:none;margin-bottom:8px">Report this trail</button><canvas id="prof"></canvas>
@@ -113,8 +114,8 @@ let map,cur,D,tot,is3d=true,watch,me,t0,wake,poiM=[];
 const DEM={source:"dem",exaggeration:1.3};
 function initMap(){map=new maplibregl.Map({container:"map",style:{version:8,sources:{
 osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:"© OpenStreetMap contributors"},
-dem:{type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],encoding:"terrarium",tileSize:256,maxzoom:15,attribution:"Terrain: Mapzen / AWS"}},
-layers:[{id:"osm",type:"raster",source:"osm"},{id:"hill",type:"hillshade",source:"dem",paint:{"hillshade-exaggeration":.45}}]},
+dem:{type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],encoding:"terrarium",tileSize:256,maxzoom:15,attribution:"Terrain: Mapzen / AWS"},topo:{type:"raster",tiles:["https://a.tile.opentopomap.org/{z}/{x}/{y}.png","https://b.tile.opentopomap.org/{z}/{x}/{y}.png","https://c.tile.opentopomap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:17,attribution:"© OpenTopoMap (CC-BY-SA), © OpenStreetMap contributors"},sat:{type:"raster",tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19,attribution:"Imagery © Esri, Maxar, Earthstar Geographics"}},
+layers:[{id:"osm",type:"raster",source:"osm"},{id:"topo",type:"raster",source:"topo",layout:{visibility:"none"}},{id:"sat",type:"raster",source:"sat",layout:{visibility:"none"}},{id:"hill",type:"hillshade",source:"dem",paint:{"hillshade-exaggeration":.45}}]},
 center:[80.6,7.2],zoom:10,pitch:0,maxPitch:75});
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
 map.on("load",()=>{map.addSource("trail",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
@@ -281,4 +282,8 @@ else if(a=="rx"){await sb.from("reports").delete().eq("id",b.dataset.r);loadAdm(
 $("comm").onclick=onC;$("adm").onclick=onC;
 $("rep").onclick=async()=>{if(!sess){alert("Please log in to report a trail.");return}const w=prompt("Why are you reporting this trail?");if(!w)return;const r=await sb.from("reports").insert({trail_id:cur.cid,reason:w.slice(0,500)});alert(r.error?"Could not send: "+r.error.message:"Thank you. Your report was sent.")};
 $("strip").onclick=e=>{if(e.target.tagName=="IMG"){$("pv").firstChild.src=e.target.src;$("pv").style.display="flex"}};$("pv").onclick=()=>$("pv").style.display="none";
+
+const LY=["Street","Topo","Satellite"];let lyi=0;
+function setLy(){if(!map||!map.getLayer("topo"))return;const n=LY[lyi],v=k=>n==k?"visible":"none";map.setLayoutProperty("osm","visibility",v("Street"));map.setLayoutProperty("topo","visibility",v("Topo"));map.setLayoutProperty("sat","visibility",v("Satellite"));map.setLayoutProperty("hill","visibility",v("Street"));$("lyr").textContent=n}
+$("lyr").onclick=()=>{lyi=(lyi+1)%3;setLy()};
 </script></body></html>
