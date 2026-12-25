@@ -73,16 +73,18 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 .row a.tl{flex:1;text-align:center;text-decoration:none;border-radius:16px;padding:14px 8px;font:600 15px system-ui;background:#fff;color:var(--ink);box-shadow:0 5px 0 #c3d0d0}
 .wd{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #e3ebea;font-size:14px}.wn{font-size:15px;margin:6px 0 10px}
 .wadv{background:#FFF4E5;border-radius:12px;padding:10px;font-size:13px;margin-top:10px;line-height:1.45}
+.bdg{display:inline-flex;flex-direction:column;background:#EEF3F2;border-radius:12px;padding:8px 10px;margin:0 6px 8px 0;font-size:13px;color:#7a8d8b}.bdg small{font-size:10px}.bdg.on{background:#E3F1E7;color:#1E4630;font-weight:600}
+#rvst span{color:#c9d3d2;padding:0 4px;cursor:pointer}#rvst span.on{color:#E0A100}
 </style></head><body>
 <main class="home" id="home">
 <header><div><h1>Nature Path</h1><p>Sri Lanka hiking trails in 3D</p></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="lite-btn" id="lite">Battery saver: off</button><button class="lite-btn" id="acct">Log in</button></div></header>
-<div id="list"></div><h3 id="myh">My recordings</h3><div id="mine"></div><h3 id="ch" class="sh">Community trails</h3><div id="comm"></div><h3 id="ah" class="sh">Admin: waiting for approval</h3><div id="adm"></div><button class="go fab" id="recbtn">● Record a trail</button></main>
+<div id="list"></div><h3 id="myh">My recordings</h3><div id="mine"></div><h3 id="ch" class="sh">Community trails</h3><div id="comm"></div><h3 id="ah" class="sh">Admin: waiting for approval</h3><div id="adm"></div><p style="text-align:center;font-size:12px;color:#6a7d7b;margin:18px 0 0"><a href="#" id="hlp">How it works</a> · <a href="privacy.html" target="_blank" rel="noopener">Terms &amp; Privacy</a></p><button class="go fab" id="recbtn">● Record a trail</button></main>
 <section id="mapScreen"><div id="map"></div>
 <div class="top"><button class="pill" id="back">Back</button><div class="pill title" id="ttl"></div><button class="pill" id="lyr">Street</button><button class="pill" id="d3">3D</button></div>
 <button class="sosb" id="sos1">SOS</button><div class="sheet"><div id="warn"></div>
 <div class="grid"><div><b id="s1">–</b><span id="l1">Distance</span></div><div><b id="s2">–</b><span id="l2">Climb</span></div><div><b id="s3">–</b><span id="l3">Est. time</span></div><div><b id="s4">–</b><span id="l4">Highest</span></div></div>
-<div id="drv"></div><div id="strip"></div><button class="lite-btn" id="rep" style="display:none;margin-bottom:8px">Report this trail</button><canvas id="prof"></canvas>
-<div class="row"><button class="go" id="start">Start hike</button><button class="alt" id="near">Nearby help</button><button class="alt" id="stay">Stays &amp; gear</button></div><div class="row" style="margin-top:10px"><button class="alt" id="wx">Weather &amp; sunset</button></div></div><div id="pp"><div class="pin"><div class="ph"><b>Stays &amp; gear near <span id="pt"></span></b><button id="px">Close</button></div><div id="pf"><span data-f="all" class="on">All</span><span data-f="stay">Stay</span><span data-f="gear">Camping gear</span><span data-f="food">Food</span></div><div id="pl"></div><p class="pnote">Partner listings are paid placements. Emergency places (police, hospital) are always shown separately under Nearby help.</p></div></div></section>
+<div id="drv"></div><div id="strip"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="lite-btn" id="rev" style="display:none">Ratings &amp; comments</button><button class="lite-btn" id="shl" style="display:none">Share link</button><button class="lite-btn" id="rep" style="display:none">Report</button></div><canvas id="prof"></canvas>
+<div class="row"><button class="go" id="start">Start hike</button><button class="alt" id="near">Nearby help</button><button class="alt" id="stay">Stays &amp; gear</button></div><div class="row" style="margin-top:10px"><button class="alt" id="wx">Weather &amp; sunset</button><button class="alt" id="off">Offline map</button></div></div><div id="pp"><div class="pin"><div class="ph"><b>Stays &amp; gear near <span id="pt"></span></b><button id="px">Close</button></div><div id="pf"><span data-f="all" class="on">All</span><span data-f="stay">Stay</span><span data-f="gear">Camping gear</span><span data-f="food">Food</span></div><div id="pl"></div><p class="pnote">Partner listings are paid placements. Emergency places (police, hospital) are always shown separately under Nearby help.</p></div></div></section>
 <section id="recScreen"><div id="rmap"></div>
 <div class="top"><button class="pill" id="rback">Back</button><div class="pill title">Record a trail</div></div>
 <button class="sosb" id="sos2">SOS</button><div class="sheet"><div id="rinfo">Press Start when you begin walking.</div>
@@ -91,7 +93,7 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 <div class="row"><button class="go" id="rmain">Start</button><button class="alt" id="rwp">Waypoint</button><button class="alt" id="rfin">Finish</button></div></div>
 <div id="rform"><div><h3>Save your trail</h3><label>Name<input id="nm"></label><label>Difficulty<select id="fd"><option>Easy</option><option>Moderate</option><option>Hard</option></select></label><label>Notes (conditions, tips, hazards)<textarea id="fn" rows="3"></textarea></label>
 <div class="row"><button class="go" id="fsave">Save</button><button class="alt" id="fdis">Discard</button></div></div></div></section>
-<div class="mdl" id="auth"><div><h3>Nature Path account</h3><label>Email<input id="ae" type="email" autocomplete="email"></label><label>Password (6+ characters)<input id="ap" type="password" autocomplete="current-password"></label><label>Display name (for new accounts)<input id="an"></label><div class="msg" id="am"></div><div class="row"><button class="go" id="aIn">Log in</button><button class="alt" id="aUp">Sign up</button></div><div class="row"><button class="alt" id="aX">Cancel</button></div></div></div>
+<div class="mdl" id="auth"><div><h3>Nature Path account</h3><label>Email<input id="ae" type="email" autocomplete="email"></label><label>Password (6+ characters)<input id="ap" type="password" autocomplete="current-password"></label><label>Display name (for new accounts)<input id="an"></label><div class="msg" id="am"></div><div class="row"><button class="go" id="aIn">Log in</button><button class="alt" id="aUp">Sign up</button></div><div class="row" style="margin-top:10px"><button class="alt" id="aG">Continue with Google</button></div><div class="row" style="margin-top:10px"><button class="alt" id="aF">Forgot password?</button><button class="alt" id="aX">Cancel</button></div><p class="pnote" style="margin:10px 0 0">By signing up you accept the <a href="privacy.html" target="_blank" rel="noopener">Terms &amp; Privacy Policy</a>.</p></div></div>
 <div class="mdl" id="shr"><div><h3>Share: <span id="sht"></span></h3><p style="font-size:13px;color:#46605F;margin:4px 0 8px">Your trail is reviewed before others can see it. Add up to 8 photos you took yourself. Photos are resized and their location data is removed. Please avoid photos where people can be recognised unless they agreed.</p><input id="sf" type="file" accept="image/*" multiple><div class="msg" id="sm"></div><div class="row"><button class="go" id="sgo">Upload</button><button class="alt" id="sx">Cancel</button></div></div></div>
 <div class="mdl" id="sosm"><div><h3 style="color:#C62828">Emergency SOS</h3><div class="msg" id="sosl">Getting your location…</div>
 <textarea id="sost" rows="6" readonly style="width:100%;padding:10px;border:1px solid #b8c7c7;border-radius:12px;font:inherit;margin-bottom:10px"></textarea>
@@ -104,6 +106,19 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 <div class="mdl" id="wxm"><div><h3>Weather: <span id="wxt"></span></h3><div id="wxb"></div>
 <p class="pnote" style="margin:10px 0">Mountain weather changes fast. Check again before you start. Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>. Temperatures are adjusted to the trail's highest point.</p>
 <div class="row"><button class="alt" id="wxx">Close</button></div></div></div>
+<div class="mdl" id="prm"><div><h3 id="prn">Profile</h3><div class="msg" id="pre"></div><div class="grid" id="pst"></div><h4 style="margin:6px 0 8px;font-family:Georgia,serif">Badges</h4><div id="pbd"></div>
+<div class="row" style="margin-top:6px"><button class="alt" id="pro">Log out</button><button class="alt" id="prx">Close</button></div>
+<div class="row" style="margin-top:10px"><button class="alt" id="prd" style="color:#B4512B">Delete my account</button></div></div></div>
+<div class="mdl" id="rpm"><div><h3>Set a new password</h3><label>New password (6+ characters)<input id="rpp" type="password" autocomplete="new-password"></label><div class="msg" id="rpe"></div><div class="row"><button class="go" id="rps">Save password</button></div></div></div>
+<div class="mdl" id="rvm"><div><h3>Ratings &amp; comments</h3><div class="msg" id="rva"></div>
+<div id="rvst" style="font-size:30px;margin-bottom:6px"><span data-s="1">★</span><span data-s="2">★</span><span data-s="3">★</span><span data-s="4">★</span><span data-s="5">★</span></div>
+<textarea id="rvt" rows="3" maxlength="500" placeholder="Tips or conditions on the trail (optional, be respectful)" style="width:100%;padding:10px;border:1px solid #b8c7c7;border-radius:12px;font:inherit"></textarea>
+<div class="msg" id="rvs"></div><div class="row"><button class="go" id="rvg">Submit</button><button class="alt" id="rvx">Close</button></div><div id="rvl" style="margin-top:12px"></div></div></div>
+<div class="mdl" id="om"><div><h3>Offline map: <span id="omt"></span></h3><p class="pnote" style="margin:4px 0 8px">Downloads Street, Topo and 3D terrain tiles around this trail so the map works without signal. Download on Wi-Fi before you go.</p>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="oms" style="width:auto;margin:0"> Include satellite (bigger download)</label>
+<div class="msg" id="omi" style="margin-top:8px"></div><progress id="omp" value="0" max="1" style="width:100%;display:none;margin-bottom:8px"></progress>
+<div class="row"><button class="go" id="omg">Download</button><button class="alt" id="omd">Delete offline maps</button></div><div class="row" style="margin-top:10px"><button class="alt" id="omx">Close</button></div></div></div>
+<div class="mdl" id="obm"><div><div class="msg" id="obc"></div><h3 id="obt"></h3><p id="obd" style="font-size:15px;line-height:1.5;margin:6px 0 14px"></p><div class="row"><button class="go" id="obn">Next</button><button class="alt" id="obs">Skip</button></div></div></div>
 <div id="pv"><img alt=""></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -129,7 +144,7 @@ let map,cur,D,tot,is3d=true,watch,me,t0,wake,poiM=[];
 const DEM={source:"dem",exaggeration:1.3};
 function initMap(){map=new maplibregl.Map({container:"map",style:{version:8,sources:{
 osm:{type:"raster",tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:19,attribution:"© OpenStreetMap contributors"},
-dem:{type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],encoding:"terrarium",tileSize:256,maxzoom:15,attribution:"Terrain: Mapzen / AWS"},topo:{type:"raster",tiles:["https://a.tile.opentopomap.org/{z}/{x}/{y}.png","https://b.tile.opentopomap.org/{z}/{x}/{y}.png","https://c.tile.opentopomap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:17,attribution:"© OpenTopoMap (CC-BY-SA), © OpenStreetMap contributors"},sat:{type:"raster",tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19,attribution:"Imagery © Esri, Maxar, Earthstar Geographics"}},
+dem:{type:"raster-dem",tiles:["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],encoding:"terrarium",tileSize:256,maxzoom:15,attribution:"Terrain: Mapzen / AWS"},topo:{type:"raster",tiles:["https://a.tile.opentopomap.org/{z}/{x}/{y}.png"],tileSize:256,maxzoom:17,attribution:"© OpenTopoMap (CC-BY-SA), © OpenStreetMap contributors"},sat:{type:"raster",tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],tileSize:256,maxzoom:19,attribution:"Imagery © Esri, Maxar, Earthstar Geographics"}},
 layers:[{id:"osm",type:"raster",source:"osm"},{id:"topo",type:"raster",source:"topo",layout:{visibility:"none"}},{id:"sat",type:"raster",source:"sat",layout:{visibility:"none"}},{id:"hill",type:"hillshade",source:"dem",paint:{"hillshade-exaggeration":.45}}]},
 center:[80.6,7.2],zoom:10,pitch:0,maxPitch:75});
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
@@ -256,10 +271,10 @@ try{sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 const uname=()=>sess?((sess.user.user_metadata&&sess.user.user_metadata.name)||sess.user.email.split("@")[0]):"";
 const pub=p=>sb.storage.from("trail-photos").getPublicUrl(p).data.publicUrl;
 const am=t=>$("am").textContent=t,sm=t=>$("sm").textContent=t;
-async function refreshAuth(){if(!sb)return;const g=await sb.auth.getSession();sess=g.data.session;$("acct").textContent=sess?uname()+" · Log out":"Log in";isAdm=false;
+async function refreshAuth(){if(!sb)return;const g=await sb.auth.getSession();sess=g.data.session;$("acct").textContent=sess?uname()+" · Profile":"Log in";isAdm=false;
 if(sess){try{const r=await sb.rpc("is_admin");isAdm=r.data===true}catch(e){}}loadComm();loadAdm()}
-if(sb){sb.auth.onAuthStateChange(()=>setTimeout(refreshAuth,0))}
-$("acct").onclick=()=>{if(!sb){alert("Online services are not available.");return}if(sess){if(confirm("Log out?"))sb.auth.signOut()}else{am("");$("auth").style.display="flex"}};
+if(sb){sb.auth.onAuthStateChange(ev=>{if(ev=="PASSWORD_RECOVERY")setTimeout(()=>{$("rpm").style.display="flex"},0);setTimeout(refreshAuth,0)})}
+$("acct").onclick=()=>{if(!sb){alert("Online services are not available.");return}if(sess)openProf();else{am("");$("auth").style.display="flex"}};
 $("aX").onclick=()=>{$("auth").style.display="none";pendS=null};
 $("aIn").onclick=async()=>{am("Signing in…");const r=await sb.auth.signInWithPassword({email:$("ae").value.trim(),password:$("ap").value});if(r.error){am(r.error.message);return}$("auth").style.display="none";$("ap").value="";if(pendS){const x=pendS;pendS=null;setTimeout(()=>shareRec(x),300)}};
 $("aUp").onclick=async()=>{const n=$("an").value.trim();if(n.length<2){am("Please enter a display name (2+ letters).");return}am("Creating account…");
@@ -278,8 +293,8 @@ for(const f of fs){n++;sm("Uploading photo "+n+" of "+fs.length+"…");try{const
 if(rows.length)await sb.from("photos").insert(rows);
 const a=load(),x=a.find(q=>q.id==r.id);if(x){x.shared=tid;store(a);renderMine()}
 sm("Done! "+rows.length+" photo(s) uploaded. Your trail now waits for admin approval.");setTimeout(()=>$("shr").style.display="none",2200)};
-const cardC=(t,adm)=>`<div class="rc"><div><b>${esc(t.name)}</b><div class="rm">${t.km} km · ${t.gain} m climb · ${esc(t.difficulty||"")} · by ${esc(t.author||"hiker")} · ${(t.photos||[]).length} photos</div></div><div class="ra"><button data-a="cv" data-i="${esc(t.id)}">View</button>${adm?`<button data-a="ok" data-i="${esc(t.id)}">Approve</button><button data-a="no" data-i="${esc(t.id)}">Reject</button>`:""}</div></div>`;
-const SEL="id,name,difficulty,notes,km,gain,author,photos(path)";
+const cardC=(t,adm)=>`<div class="rc"><div><b>${esc(t.name)}</b><div class="rm">${t.km} km · ${t.gain} m climb · ${esc(t.difficulty||"")} · by ${esc(t.author||"hiker")} · ${(t.photos||[]).length} photos · ${avg(t)}</div></div><div class="ra"><button data-a="cv" data-i="${esc(t.id)}">View</button>${adm?`<button data-a="ok" data-i="${esc(t.id)}">Approve</button><button data-a="no" data-i="${esc(t.id)}">Reject</button>`:""}</div></div>`;
+const SEL="id,name,difficulty,notes,km,gain,author,photos(path),ratings(stars)";
 async function loadComm(){if(!sb)return;const r=await sb.from("trails").select(SEL).eq("status","approved").order("created_at",{ascending:false}).limit(30);if(r.error||!r.data)return;
 $("ch").style.display=r.data.length?"block":"none";$("comm").innerHTML=r.data.map(t=>cardC(t,false)).join("")}
 async function loadAdm(){$("ah").style.display="none";$("adm").innerHTML="";if(!sb||!isAdm)return;
@@ -336,4 +351,66 @@ if(code==45||code==48)a.push("Fog can hide the path. Stay on the track and use t
 if(!a.length)a.push("No major weather warnings in the forecast. Still carry water, a rain jacket and a torch.");
 h+='<div class="wadv">'+a.join("<br><br>")+"</div>";$("wxb").innerHTML=h}catch(e){$("wxb").textContent="Could not load the weather. Check your internet connection and try again."}}
 $("wx").onclick=openWx;$("wxx").onclick=()=>$("wxm").style.display="none";
+
+/* ---- account: google, forgot password, profile ---- */
+$("aF").onclick=async()=>{const e=$("ae").value.trim();if(!e){am("Enter your email above first.");return}am("Sending reset link…");const r=await sb.auth.resetPasswordForEmail(e,{redirectTo:"https://naturepath-trails.github.io/Trails/"});am(r.error?r.error.message:"If this email has an account, a reset link was sent. Check your inbox and spam folder.")};
+$("aG").onclick=async()=>{const r=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://naturepath-trails.github.io/Trails/"}});if(r.error)am(r.error.message)};
+if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())$("aG").parentNode.style.display="none";
+$("rps").onclick=async()=>{const p=$("rpp").value;if(p.length<6){$("rpe").textContent="Use at least 6 characters.";return}const r=await sb.auth.updateUser({password:p});if(r.error){$("rpe").textContent=r.error.message;return}$("rpm").style.display="none";$("rpp").value="";alert("Password changed. You are logged in.")};
+function openProf(){const a=load(),km=a.reduce((s,r)=>s+(+r.km||0),0),g=a.reduce((s,r)=>s+(+r.gain||0),0),tm=a.reduce((s,r)=>s+(+r.time||0),0),wp=a.reduce((s,r)=>s+((r.w||[]).length),0),sh=a.filter(r=>r.shared).length;
+$("prn").textContent=uname();$("pre").textContent=sess.user.email;
+$("pst").innerHTML=[[a.length,"Trails"],[km.toFixed(1)+" km","Distance"],[Math.round(g)+" m","Climb"],[hm(tm),"Time"]].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
+const B=[["First steps","Record your first trail",a.length>=1],["Trail regular","Record 5 trails",a.length>=5],["10 km","10 km recorded in total",km>=10],["50 km","50 km in total",km>=50],["100 km","100 km in total",km>=100],["Climber","500 m total climb",g>=500],["High climber","2,000 m total climb",g>=2000],["Summit seeker","5,000 m total climb",g>=5000],["Trail scout","Add 5 waypoints",wp>=5],["Contributor","Share a trail",sh>=1]];
+$("pbd").innerHTML=B.map(b=>`<span class="bdg${b[2]?" on":""}">${b[2]?"★":"○"} ${b[0]}<small>${b[1]}</small></span>`).join("");$("prm").style.display="flex"}
+$("prx").onclick=()=>$("prm").style.display="none";
+$("pro").onclick=()=>{$("prm").style.display="none";sb.auth.signOut()};
+$("prd").onclick=async()=>{if(!confirm("Delete your account? Your shared trails, photos, ratings and comments are removed permanently. Recordings saved on this phone stay."))return;if(!confirm("This cannot be undone. Delete now?"))return;
+const ph=await sb.from("photos").select("path").eq("user_id",sess.user.id);if(ph.data&&ph.data.length)await sb.storage.from("trail-photos").remove(ph.data.map(p=>p.path));
+const r=await sb.rpc("delete_my_account");if(r.error){alert("Could not delete: "+r.error.message);return}await sb.auth.signOut();$("prm").style.display="none";alert("Your account was deleted.")};
+/* ---- ratings, comments, share link ---- */
+function avg(t){const r=t.ratings||[];return r.length?(r.reduce((a,x)=>a+x.stars,0)/r.length).toFixed(1)+"★ ("+r.length+")":"no ratings yet"}
+let rvT=null,rvS=0;
+const paintS=()=>[...$("rvst").children].forEach(x=>x.classList.toggle("on",+x.dataset.s<=rvS));
+async function loadRev(){const a=await sb.from("ratings").select("stars,user_id").eq("trail_id",rvT),b=await sb.from("comments").select("id,author,body,created_at,user_id").eq("trail_id",rvT).order("created_at",{ascending:false}).limit(50),rs=a.data||[];
+const mine=sess&&rs.find(x=>x.user_id==sess.user.id);if(mine){rvS=mine.stars;paintS()}
+$("rva").textContent=rs.length?(rs.reduce((q,x)=>q+x.stars,0)/rs.length).toFixed(1)+" ★ from "+rs.length+" hiker(s)":"No ratings yet";
+$("rvl").innerHTML=(b.data||[]).map(c=>`<div class="wd" style="display:block"><b>${esc(c.author||"hiker")}</b> <small>${new Date(c.created_at).toLocaleDateString()}</small>${sess&&(c.user_id==sess.user.id||isAdm)?` <button data-c="${esc(c.id)}" class="lite-btn" style="padding:3px 8px">Delete</button>`:""}<div>${esc(c.body)}</div></div>`).join("")||'<div class="rm">No comments yet.</div>'}
+$("rev").onclick=()=>{rvT=cur.cid;rvS=0;paintS();$("rvs").textContent="";$("rvt").value="";$("rvm").style.display="flex";loadRev()};
+$("rvst").onclick=e=>{if(e.target.dataset.s){rvS=+e.target.dataset.s;paintS()}};
+$("rvx").onclick=()=>{$("rvm").style.display="none";loadComm()};
+$("rvg").onclick=async()=>{if(!sess){$("rvm").style.display="none";am("Log in to rate and comment.");$("auth").style.display="flex";return}
+const tx=$("rvt").value.trim();if(!rvS&&!tx){$("rvs").textContent="Choose stars or write a comment.";return}$("rvs").textContent="Saving…";
+if(rvS){const r=await sb.from("ratings").upsert({trail_id:rvT,user_id:sess.user.id,stars:rvS});if(r.error){$("rvs").textContent=r.error.message;return}}
+if(tx){const r=await sb.from("comments").insert({trail_id:rvT,author:uname(),body:tx});if(r.error){$("rvs").textContent=r.error.message;return}}
+$("rvt").value="";$("rvs").textContent="Thank you!";loadRev()};
+$("rvl").onclick=async e=>{const id=e.target.dataset.c;if(!id||!confirm("Delete this comment?"))return;await sb.from("comments").delete().eq("id",id);loadRev()};
+const BASE="https://naturepath-trails.github.io/Trails/";
+$("shl").onclick=async()=>{const u=BASE+"#"+(cur.cid?"trail-"+cur.cid:cur.id),m=cur.name+" on Nature Path: "+u;if(navigator.share){navigator.share({text:m}).catch(()=>{})}else{try{await navigator.clipboard.writeText(m);alert("Link copied.")}catch(e){prompt("Copy this link:",m)}}};
+const _ot=openTrail;openTrail=function(t){_ot(t);$("rev").style.display=t.cid?"inline-block":"none";$("shl").style.display=/^r\d/.test(String(t.id))?"none":"inline-block"};
+function deep(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;if(h.startsWith("trail-")&&sb)viewC(h.slice(6));else{const t=T.find(x=>x.id==h);if(t)openTrail(t)}}
+setTimeout(deep,500);
+/* ---- onboarding ---- */
+const OB=[["Explore trails in 3D","Pick a trail card, tilt the map and switch between Street, Topo and Satellite views."],["Record your own trail","Tap Record a trail, add waypoints, then save it. Share it with photos so other hikers can follow."],["Stay safe","Check Weather & sunset, download the Offline map before you go and tell someone your plan. SOS needs phone signal."],["Join the community","Create a free account to share trails, rate them and leave comments."]];
+let obi=0;const obShow=()=>{$("obt").textContent=OB[obi][0];$("obd").textContent=OB[obi][1];$("obn").textContent=obi==OB.length-1?"Get started":"Next";$("obc").textContent=(obi+1)+" / "+OB.length};
+const obOpen=()=>{obi=0;obShow();$("obm").style.display="flex"},obEnd=()=>{$("obm").style.display="none";try{localStorage.setItem("np_seen","1")}catch(e){}};
+$("obn").onclick=()=>{if(obi<OB.length-1){obi++;obShow()}else obEnd()};$("obs").onclick=obEnd;$("hlp").onclick=e=>{e.preventDefault();obOpen()};
+try{if(!localStorage.getItem("np_seen"))setTimeout(obOpen,700)}catch(e){}
+/* ---- offline maps ---- */
+const TLU={osm:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",topo:"https://a.tile.opentopomap.org/{z}/{x}/{y}.png",dem:"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",sat:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"};
+const tx=(lo,z)=>Math.floor((lo+180)/360*2**z),ty=(la,z)=>{const r=la*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z)};
+function tileList(t,sat){const la=t.c.map(p=>p[1]),lo=t.c.map(p=>p[0]),pd=.008,a=Math.min(...la)-pd,b=Math.max(...la)+pd,c=Math.min(...lo)-pd,d=Math.max(...lo)+pd,L=[];
+const add=(k,z0,z1)=>{for(let z=z0;z<=z1;z++)for(let x=tx(c,z);x<=tx(d,z);x++)for(let y=ty(b,z);y<=ty(a,z);y++)L.push(TLU[k].replace("{z}",z).replace("{x}",x).replace("{y}",y))};
+add("osm",11,16);add("topo",11,16);add("dem",9,14);if(sat)add("sat",11,16);return L}
+async function dlTiles(urls,prog){const c=await caches.open("np-tiles-v1");let n=0,fail=0,i=0;const w=async()=>{while(i<urls.length){const u=urls[i++];try{if(!(await c.match(u))){const r=await fetch(u,{mode:"cors"});if(r.ok)await c.put(u,r);else fail++}}catch(e){fail++}prog(++n,urls.length)}};await Promise.all([1,2,3,4,5,6].map(w));return fail}
+let omT=null;
+function omInfo(){const L=tileList(omT,$("oms").checked),mb=L.reduce((s,u)=>s+(u.includes("openstreetmap")?18:u.includes("opentopomap")?30:u.includes("amazonaws")?10:35),0)/1024;let o=null;try{o=JSON.parse(localStorage.getItem("np_off")||"{}")[omT.id]}catch(e){}
+$("omi").textContent="About "+L.length+" tiles (~"+Math.max(1,Math.round(mb))+" MB). "+(o?"Last downloaded "+new Date(o).toLocaleDateString()+".":"Not downloaded yet.")}
+$("off").onclick=()=>{omT=cur;$("omt").textContent=cur.name;$("omp").style.display="none";omInfo();$("om").style.display="flex"};
+$("oms").onchange=omInfo;$("omx").onclick=()=>$("om").style.display="none";
+$("omg").onclick=async()=>{if(!window.caches){$("omi").textContent="Offline storage is not supported here.";return}const L=tileList(omT,$("oms").checked),p=$("omp");$("omg").disabled=true;p.style.display="block";p.max=L.length;p.value=0;
+const f=await dlTiles(L,(n,t)=>{p.value=n;$("omi").textContent="Downloading "+n+" / "+t+"…"});$("omg").disabled=false;
+if(f<L.length*.2){try{const o=JSON.parse(localStorage.getItem("np_off")||"{}");o[omT.id]=Date.now();localStorage.setItem("np_off",JSON.stringify(o))}catch(e){}}
+$("omi").textContent=f?"Finished, but "+f+" tiles failed. Try again with a better connection.":"Done! This area now works offline."};
+$("omd").onclick=async()=>{if(!confirm("Delete all downloaded offline maps?"))return;try{await caches.delete("np-tiles-v1");localStorage.removeItem("np_off")}catch(e){}omInfo();$("omi").textContent="Offline maps deleted."};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
