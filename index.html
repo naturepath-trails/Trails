@@ -88,6 +88,8 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 @media (prefers-reduced-motion:reduce){#bg .fx,.mist{animation:none}}
 .art .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:24px 24px 0 0;transform:translateZ(6px)}
 .art.hasph{height:170px}.art.hasph .ly,.art.hasph .sun{display:none}
+.grab{display:flex;justify-content:center;padding:2px 0 12px;margin-top:-4px;touch-action:none;cursor:grab}.grab i{width:46px;height:5px;border-radius:3px;background:#b8c7c7}
+#msheet{max-height:82%;overflow-y:auto;overscroll-behavior:contain}.sheet.anim{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 </style></head><body>
 <div id="bg"><svg class="fx m1" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V120L60 70L110 112L170 42L240 105L300 60L360 100L400 78V200Z" fill="#C3D9D4"/></svg><svg class="fx m2" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V140L70 96L130 130L200 76L270 128L330 92L400 125V200Z" fill="#8DB8A5"/></svg><svg class="fx m3" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V160L80 126L150 152L220 112L300 150L360 128L400 148V200Z" fill="#3E7B57"/></svg><i class="mist a"></i><i class="mist b"></i>
 <video id="bgv" muted loop playsinline autoplay preload="auto" poster="hero.png"><source src="hero.mp4" type="video/mp4"></video><div class="bgov"></div></div>
@@ -96,7 +98,7 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 <div id="list"></div><h3 id="myh">My recordings</h3><div id="mine"></div><h3 id="ch" class="sh">Community trails</h3><div id="comm"></div><h3 id="ah" class="sh">Admin: waiting for approval</h3><div id="adm"></div><p style="text-align:center;font-size:12px;color:#6a7d7b;margin:18px 0 0"><a href="#" id="hlp">How it works</a> · <a href="privacy.html" target="_blank" rel="noopener">Terms &amp; Privacy</a><br>Version 26 Dec 2026</p><button class="go fab" id="recbtn">● Record a trail</button></main>
 <section id="mapScreen"><div id="map"></div>
 <div class="top"><button class="pill" id="back">Back</button><div class="pill title" id="ttl"></div><button class="pill" id="lyr">Street</button><button class="pill" id="d3">3D</button></div>
-<button class="sosb" id="sos1">SOS</button><div class="sheet"><div id="warn"></div>
+<button class="sosb" id="sos1">SOS</button><div class="sheet" id="msheet"><div class="grab" id="grab"><i></i></div><div id="warn"></div>
 <div class="grid"><div><b id="s1">–</b><span id="l1">Distance</span></div><div><b id="s2">–</b><span id="l2">Climb</span></div><div><b id="s3">–</b><span id="l3">Est. time</span></div><div><b id="s4">–</b><span id="l4">Highest</span></div></div>
 <div id="drv"></div><div id="strip"></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="lite-btn" id="rev" style="display:none">Ratings &amp; comments</button><button class="lite-btn" id="shl" style="display:none">Share link</button><button class="lite-btn" id="rep" style="display:none">Report</button></div><canvas id="prof"></canvas>
 <div class="row"><button class="go" id="start">Start hike</button><button class="alt" id="near">Nearby help</button><button class="alt" id="stay">Stays &amp; gear</button></div><div class="row" style="margin-top:10px"><button class="alt" id="wx">Weather &amp; sunset</button><button class="alt" id="off">Offline map</button></div></div><div id="pp"><div class="pin"><div class="ph"><b>Stays &amp; gear near <span id="pt"></span></b><button id="px">Close</button></div><div id="pf"><span data-f="all" class="on">All</span><span data-f="stay">Stay</span><span data-f="gear">Camping gear</span><span data-f="food">Food</span></div><div id="pl"></div><p class="pnote">Partner listings are paid placements. Emergency places (police, hospital) are always shown separately under Nearby help.</p></div></div></section>
@@ -169,7 +171,7 @@ map.addLayer({id:"line",type:"line",source:"trail",filter:["==",["get","d"],0],p
 map.loaded_=1;if(cur)show()})}
 let ends=[];function show(){ends.forEach(m=>m.remove());ends=[cur.c[cur.p||0],cur.c[cur.c.length-1]].concat(cur.p?[cur.c[0]]:[]).map((p,i)=>new maplibregl.Marker({color:i==1?"#B4512B":i?"#5B7F95":"#2F6B45"}).setLngLat([p[0],p[1]]).addTo(map));ends=ends.concat((cur.w||[]).map(w=>new maplibregl.Marker({color:"#B7872A"}).setLngLat([w.lon,w.lat]).setPopup(new maplibregl.Popup().setText(w.type)).addTo(map)));const q=cur.p||0,xy=a=>a.map(p=>[p[0],p[1]]);map.getSource("trail").setData({type:"FeatureCollection",features:[{type:"Feature",properties:{d:0},geometry:{type:"LineString",coordinates:xy(cur.c.slice(q))}}].concat(q?[{type:"Feature",properties:{d:1},geometry:{type:"LineString",coordinates:xy(cur.c.slice(0,q+1))}}]:[])});
 const b=new maplibregl.LngLatBounds();cur.c.forEach(p=>b.extend([p[0],p[1]]));
-set3d(is3d);map.fitBounds(b,{padding:{top:90,bottom:300,left:40,right:40},pitch:is3d?60:0,bearing:is3d?-20:0,duration:0})}
+set3d(is3d);map.fitBounds(b,{padding:{top:90,bottom:150,left:40,right:40},pitch:is3d?60:0,bearing:is3d?-20:0,duration:0})}
 function set3d(on){is3d=on&&!lite;$("d3").textContent=is3d?"3D":"2D";map.setTerrain(is3d?DEM:null);map.easeTo({pitch:is3d?60:0,duration:600})}
 $("d3").onclick=()=>set3d(!is3d);
 function openTrail(t){cur=t;$("home").style.display="none";$("mapScreen").style.display="block";
@@ -436,4 +438,19 @@ const bgSync=()=>{const on=$("home").style.display!=="none"&&!lite&&!matchMedia(
 new MutationObserver(bgSync).observe($("home"),{attributes:true,attributeFilter:["style"]});
 new MutationObserver(bgSync).observe(document.body,{attributes:true,attributeFilter:["class"]});
 bgSync();
+
+/* ---- collapsible bottom sheet on the trail map ---- */
+let sOpen=false,sDrag=null;const sh=$("msheet"),gr=$("grab");
+const sPeek=()=>{const g=sh.querySelector(".grid");return g.offsetTop+g.offsetHeight+16};
+const sY=()=>sOpen?0:Math.max(0,sh.offsetHeight-sPeek());
+const sApply=()=>{sh.style.transform="translateY("+sY()+"px)"};
+const sSet=o=>{sOpen=o;sh.classList.add("anim");sApply()};
+gr.addEventListener("pointerdown",e=>{sDrag={y:e.clientY,base:sY(),moved:0};sh.classList.remove("anim");try{gr.setPointerCapture(e.pointerId)}catch(x){}});
+gr.addEventListener("pointermove",e=>{if(!sDrag)return;const d=e.clientY-sDrag.y;sDrag.moved=Math.max(sDrag.moved,Math.abs(d));const mx=Math.max(0,sh.offsetHeight-sPeek());sh.style.transform="translateY("+Math.max(0,Math.min(mx,sDrag.base+d))+"px)"});
+const sEnd=e=>{if(!sDrag)return;const d=e.clientY-sDrag.y,m=sDrag.moved;sDrag=null;if(m<6)sSet(!sOpen);else sSet(d<0)};
+gr.addEventListener("pointerup",sEnd);gr.addEventListener("pointercancel",()=>{sDrag=null;sSet(sOpen)});
+sh.querySelector(".grid").addEventListener("click",()=>sSet(!sOpen));
+new ResizeObserver(()=>{if(!sDrag)sApply()}).observe(sh);
+$("start").addEventListener("click",()=>{if(watch!=null)sSet(false)});
+const _ot2=openTrail;openTrail=function(t){_ot2(t);sOpen=false;sh.classList.remove("anim");requestAnimationFrame(()=>{sApply();requestAnimationFrame(()=>sh.classList.add("anim"))})};
 </script></body></html>
