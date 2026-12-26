@@ -86,9 +86,11 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 .home{position:relative;z-index:1}
 .lite #bgv{display:none}.lite #bg .fx,.lite .mist{animation:none}
 @media (prefers-reduced-motion:reduce){#bg .fx,.mist{animation:none}}
+.art .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:24px 24px 0 0;transform:translateZ(6px)}
+.art.hasph{height:170px}.art.hasph .ly,.art.hasph .sun{display:none}
 </style></head><body>
 <div id="bg"><svg class="fx m1" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V120L60 70L110 112L170 42L240 105L300 60L360 100L400 78V200Z" fill="#C3D9D4"/></svg><svg class="fx m2" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V140L70 96L130 130L200 76L270 128L330 92L400 125V200Z" fill="#8DB8A5"/></svg><svg class="fx m3" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V160L80 126L150 152L220 112L300 150L360 128L400 148V200Z" fill="#3E7B57"/></svg><i class="mist a"></i><i class="mist b"></i>
-<video id="bgv" muted loop playsinline autoplay preload="auto" poster="hero.jpg"><source src="hero.mp4" type="video/mp4"></video><div class="bgov"></div></div>
+<video id="bgv" muted loop playsinline autoplay preload="auto" poster="hero.png"><source src="hero.mp4" type="video/mp4"></video><div class="bgov"></div></div>
 <main class="home" id="home">
 <header><div><h1>Nature Path</h1><p>Sri Lanka hiking trails in 3D</p></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="lite-btn" id="lite">Battery saver: off</button><button class="lite-btn" id="acct">Log in</button></div></header>
 <div id="list"></div><h3 id="myh">My recordings</h3><div id="mine"></div><h3 id="ch" class="sh">Community trails</h3><div id="comm"></div><h3 id="ah" class="sh">Admin: waiting for approval</h3><div id="adm"></div><p style="text-align:center;font-size:12px;color:#6a7d7b;margin:18px 0 0"><a href="#" id="hlp">How it works</a> · <a href="privacy.html" target="_blank" rel="noopener">Terms &amp; Privacy</a><br>Version 26 Dec 2026</p><button class="go fab" id="recbtn">● Record a trail</button></main>
@@ -144,7 +146,7 @@ let lite=false;
 const pr=(t,n=30)=>{const w=t.c.slice(t.p||0),lo=Math.min(...w.map(p=>p[2])),hi=Math.max(...w.map(p=>p[2])),a=[];for(let i=0;i<n;i++){const p=w[Math.round(i*(w.length-1)/(n-1))];a.push((p[2]-lo)/Math.max(1,hi-lo))}return a};
 const ly=(a,sh,sc,base,fill,z)=>{const n=a.length,pts=a.map((_,i)=>(i/(n-1)*300).toFixed(0)+","+(base-a[(i+sh)%n]*sc).toFixed(0)).join(" ");return `<svg class="ly" style="transform:translateZ(${z}px)" viewBox="0 0 300 120" preserveAspectRatio="none"><polygon points="0,120 ${pts} 300,120" fill="${fill}"/></svg>`};
 T.forEach((t,i)=>{const a=pr(t),w=document.createElement("div");w.className="tilt";w.style.setProperty("--i",i);
-w.innerHTML=`<button class="card"><div class="art"><i class="sun"></i>${ly(a.slice().reverse(),9,46,74,"#B9D3CE",8)}${ly(a,14,52,92,"#7FB09C",22)}${ly(a,0,58,114,"#2F6B45",38)}</div><div class="info"><div class="nm"><h2>${t.name}</h2><span class="badge ${diff(t)}">${diff(t)}</span></div><div class="chips"><span><b>${t.km}</b> km${t.drive?" walk":""}</span><span><b>${t.gain}</b> m climb</span><span>${hrs(t)}</span>${t.drive?`<span>Drive ${t.drive} km first</span>`:""}</div></div></button>`;
+w.innerHTML=`<button class="card"><div class="art"><img class="ph" src="${t.id}.webp" alt="" onload="this.parentNode.classList.add('hasph')" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='${t.id}.jpg'}else this.remove()"><i class="sun"></i>${ly(a.slice().reverse(),9,46,74,"#B9D3CE",8)}${ly(a,14,52,92,"#7FB09C",22)}${ly(a,0,58,114,"#2F6B45",38)}</div><div class="info"><div class="nm"><h2>${t.name}</h2><span class="badge ${diff(t)}">${diff(t)}</span></div><div class="chips"><span><b>${t.km}</b> km${t.drive?" walk":""}</span><span><b>${t.gain}</b> m climb</span><span>${hrs(t)}</span>${t.drive?`<span>Drive ${t.drive} km first</span>`:""}</div></div></button>`;
 const c=w.firstChild,rs=()=>{c.style.removeProperty("--rx");c.style.removeProperty("--ry")};
 w.addEventListener("pointermove",e=>{if(lite)return;const r=w.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.setProperty("--rx",(-y*18)+"deg");c.style.setProperty("--ry",(x*18)+"deg")});
 w.addEventListener("pointerleave",rs);w.addEventListener("pointerup",rs);w.addEventListener("pointercancel",rs);
@@ -399,7 +401,8 @@ $("rvt").value="";$("rvs").textContent="Thank you!";loadRev()};
 $("rvl").onclick=async e=>{const id=e.target.dataset.c;if(!id||!confirm("Delete this comment?"))return;await sb.from("comments").delete().eq("id",id);loadRev()};
 const BASE="https://naturepath-trails.github.io/Trails/";
 $("shl").onclick=async()=>{const u=BASE+"#"+(cur.cid?"trail-"+cur.cid:cur.id),m=cur.name+" on Nature Path: "+u;if(navigator.share){navigator.share({text:m}).catch(()=>{})}else{try{await navigator.clipboard.writeText(m);alert("Link copied.")}catch(e){prompt("Copy this link:",m)}}};
-const _ot=openTrail;openTrail=function(t){_ot(t);$("rev").style.display=t.cid?"inline-block":"none";$("shl").style.display=/^r\d/.test(String(t.id))?"none":"inline-block"};
+const _ot=openTrail;openTrail=function(t){_ot(t);$("rev").style.display=t.cid?"inline-block":"none";$("shl").style.display=/^r\d/.test(String(t.id))?"none":"inline-block";
+if(!t.cid&&!/^r\d/.test(String(t.id))){$("strip").innerHTML=[t.id].concat([2,3,4,5].map(i=>t.id+"-"+i)).map(b=>'<img src="'+b+'.webp" alt="Trail photo" onload="this.parentNode.style.display=\'flex\'" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\''+b+'.jpg\'}else this.remove()">').join("")}};
 function deep(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;if(h.startsWith("trail-")&&sb)viewC(h.slice(6));else{const t=T.find(x=>x.id==h);if(t)openTrail(t)}}
 setTimeout(deep,500);
 /* ---- onboarding ---- */
