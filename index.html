@@ -75,7 +75,20 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 .wadv{background:#FFF4E5;border-radius:12px;padding:10px;font-size:13px;margin-top:10px;line-height:1.45}
 .bdg{display:inline-flex;flex-direction:column;background:#EEF3F2;border-radius:12px;padding:8px 10px;margin:0 6px 8px 0;font-size:13px;color:#7a8d8b}.bdg small{font-size:10px}.bdg.on{background:#E3F1E7;color:#1E4630;font-weight:600}
 #rvst span{color:#c9d3d2;padding:0 4px;cursor:pointer}#rvst span.on{color:#E0A100}
+#bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:linear-gradient(#9CC4D8,#E8EFEA 62%)}
+#bg .fx{position:absolute;left:-8%;width:116%;bottom:0}.m1{height:58%;animation:drift 70s ease-in-out infinite alternate}.m2{height:46%;animation:drift 50s ease-in-out infinite alternate-reverse}.m3{height:34%;animation:drift 38s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+.mist{position:absolute;width:140%;height:26%;left:-20%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.75),rgba(255,255,255,0));filter:blur(14px)}
+.mist.a{bottom:24%;animation:mist 34s linear infinite alternate}.mist.b{bottom:8%;animation:mist 46s linear infinite alternate-reverse}
+@keyframes mist{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+#bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s}#bgv.on{opacity:1}
+.bgov{position:absolute;inset:0;background:linear-gradient(180deg,rgba(236,243,241,.12) 0,rgba(236,243,241,.55) 38%,rgba(236,243,241,.9) 100%)}
+.home{position:relative;z-index:1}
+.lite #bgv{display:none}.lite #bg .fx,.lite .mist{animation:none}
+@media (prefers-reduced-motion:reduce){#bg .fx,.mist{animation:none}}
 </style></head><body>
+<div id="bg"><svg class="fx m1" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V120L60 70L110 112L170 42L240 105L300 60L360 100L400 78V200Z" fill="#C3D9D4"/></svg><svg class="fx m2" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V140L70 96L130 130L200 76L270 128L330 92L400 125V200Z" fill="#8DB8A5"/></svg><svg class="fx m3" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V160L80 126L150 152L220 112L300 150L360 128L400 148V200Z" fill="#3E7B57"/></svg><i class="mist a"></i><i class="mist b"></i>
+<video id="bgv" muted loop playsinline autoplay preload="auto" poster="hero.jpg"><source src="hero.mp4" type="video/mp4"></video><div class="bgov"></div></div>
 <main class="home" id="home">
 <header><div><h1>Nature Path</h1><p>Sri Lanka hiking trails in 3D</p></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="lite-btn" id="lite">Battery saver: off</button><button class="lite-btn" id="acct">Log in</button></div></header>
 <div id="list"></div><h3 id="myh">My recordings</h3><div id="mine"></div><h3 id="ch" class="sh">Community trails</h3><div id="comm"></div><h3 id="ah" class="sh">Admin: waiting for approval</h3><div id="adm"></div><p style="text-align:center;font-size:12px;color:#6a7d7b;margin:18px 0 0"><a href="#" id="hlp">How it works</a> · <a href="privacy.html" target="_blank" rel="noopener">Terms &amp; Privacy</a></p><button class="go fab" id="recbtn">● Record a trail</button></main>
@@ -413,4 +426,11 @@ if(f<L.length*.2){try{const o=JSON.parse(localStorage.getItem("np_off")||"{}");o
 $("omi").textContent=f?"Finished, but "+f+" tiles failed. Try again with a better connection.":"Done! This area now works offline."};
 $("omd").onclick=async()=>{if(!confirm("Delete all downloaded offline maps?"))return;try{await caches.delete("np-tiles-v1");localStorage.removeItem("np_off")}catch(e){}omInfo();$("omi").textContent="Offline maps deleted."};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+const bgv=$("bgv");
+bgv.addEventListener("canplay",()=>bgv.classList.add("on"));
+const bgSync=()=>{const on=$("home").style.display!=="none"&&!lite&&!matchMedia("(prefers-reduced-motion:reduce)").matches;if(on)bgv.play().catch(()=>{});else bgv.pause()};
+new MutationObserver(bgSync).observe($("home"),{attributes:true,attributeFilter:["style"]});
+new MutationObserver(bgSync).observe(document.body,{attributes:true,attributeFilter:["class"]});
+bgSync();
 </script></body></html>

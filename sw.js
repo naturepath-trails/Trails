@@ -6,6 +6,7 @@ self.addEventListener("fetch",e=>{
   const r=e.request;
   if(r.method!=="GET")return;
   const u=r.url;
+  if(/\.mp4(\?|$)/.test(u))return;
   if(TILE.test(u)){
     e.respondWith(caches.open(T).then(async c=>{
       const m=await c.match(r);
