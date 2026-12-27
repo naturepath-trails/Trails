@@ -90,12 +90,19 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 .art.hasph{height:170px}.art.hasph .ly,.art.hasph .sun{display:none}
 .grab{display:flex;justify-content:center;padding:2px 0 12px;margin-top:-4px;touch-action:none;cursor:grab}.grab i{width:46px;height:5px;border-radius:3px;background:#b8c7c7}
 #msheet{max-height:82%;overflow-y:auto;overscroll-behavior:contain}.sheet.anim{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+#ctl{margin:0 0 16px}#q{width:100%;padding:13px 16px;border:0;border-radius:16px;background:rgba(255,255,255,.88);font:inherit;box-shadow:0 8px 16px -10px rgba(20,38,43,.5)}
+#fc{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}#fc::-webkit-scrollbar{display:none}
+#fc span{flex:none;background:rgba(255,255,255,.85);border-radius:16px;padding:8px 13px;font-size:13px;box-shadow:0 2px 0 #c3d0d0;cursor:pointer}#fc span.on{background:var(--tea);color:#fff}
+.srt{display:flex;gap:8px;align-items:center;margin-top:6px}#srt{flex:1;padding:10px;border:0;border-radius:12px;background:rgba(255,255,255,.88);font:inherit}
+.tilt{position:relative}.fav{position:absolute;top:12px;right:12px;z-index:4;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.88);font-size:20px;line-height:1;color:#E0A100;box-shadow:0 6px 12px -6px rgba(0,0,0,.5)}
+.dst{background:#E3F1E7!important}
 </style></head><body>
 <div id="bg"><svg class="fx m1" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V120L60 70L110 112L170 42L240 105L300 60L360 100L400 78V200Z" fill="#C3D9D4"/></svg><svg class="fx m2" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V140L70 96L130 130L200 76L270 128L330 92L400 125V200Z" fill="#8DB8A5"/></svg><svg class="fx m3" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V160L80 126L150 152L220 112L300 150L360 128L400 148V200Z" fill="#3E7B57"/></svg><i class="mist a"></i><i class="mist b"></i>
 <video id="bgv" muted loop playsinline autoplay preload="auto" poster="hero.png"><source src="hero.mp4" type="video/mp4"></video><div class="bgov"></div></div>
 <main class="home" id="home">
 <header><div><h1>Nature Path</h1><p>Sri Lanka hiking trails in 3D</p></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="lite-btn" id="lite">Battery saver: off</button><button class="lite-btn" id="acct">Log in</button></div></header>
-<div id="list"></div><h3 id="myh">My recordings</h3><div id="mine"></div><h3 id="ch" class="sh">Community trails</h3><div id="comm"></div><h3 id="ah" class="sh">Admin: waiting for approval</h3><div id="adm"></div><p style="text-align:center;font-size:12px;color:#6a7d7b;margin:18px 0 0"><a href="#" id="hlp">How it works</a> · <a href="privacy.html" target="_blank" rel="noopener">Terms &amp; Privacy</a><br>Version 26 Dec 2026</p><button class="go fab" id="recbtn">● Record a trail</button></main>
+<div id="ctl"><input id="q" type="search" placeholder="Search trails by name…" autocomplete="off"><div id="fc"><span data-f="fav">★ Favourites</span><span data-f="Easy">Easy</span><span data-f="Moderate">Moderate</span><span data-f="Hard">Hard</span><span data-f="short">Short &lt; 3 km</span><span data-f="long">Long &gt; 6 km</span><span data-f="official">Official</span><span data-f="comm">Community</span></div>
+<div class="srt"><select id="srt"><option value="def">Sort: Default</option><option value="near">Nearest to me</option><option value="rate">Top rated</option><option value="short">Shortest first</option><option value="long">Longest first</option></select><button class="lite-btn" id="nm">Near me</button></div></div><div id="list"></div><h3 id="myh">My recordings</h3><div id="mine"></div><h3 id="ch" class="sh">Community trails</h3><div id="comm"></div><div id="none" class="rm" style="display:none;text-align:center;margin:20px 0">No trails match your search or filters.</div><h3 id="ah" class="sh">Admin: waiting for approval</h3><div id="adm"></div><p style="text-align:center;font-size:12px;color:#6a7d7b;margin:18px 0 0"><a href="#" id="hlp">How it works</a> · <a href="privacy.html" target="_blank" rel="noopener">Terms &amp; Privacy</a><br>Version 26 Dec 2026</p><button class="go fab" id="recbtn">● Record a trail</button></main>
 <section id="mapScreen"><div id="map"></div>
 <div class="top"><button class="pill" id="back">Back</button><div class="pill title" id="ttl"></div><button class="pill" id="lyr">Street</button><button class="pill" id="d3">3D</button></div>
 <button class="sosb" id="sos1">SOS</button><div class="sheet" id="msheet"><div class="grab" id="grab"><i></i></div><div id="warn"></div>
@@ -303,14 +310,14 @@ function shareRec(r){if(!sb){alert("Online services are not available.");return}
 if(!sess){pendS=r;am("Log in or sign up to share your trail.");$("auth").style.display="flex";return}curS=r;$("sht").textContent=r.name;$("sf").value="";sm("");$("sgo").disabled=false;$("shr").style.display="flex"}
 $("sx").onclick=()=>$("shr").style.display="none";
 $("sgo").onclick=async()=>{const r=curS;if(!r||!sess)return;const fs=[...$("sf").files].slice(0,8);$("sgo").disabled=true;sm("Uploading trail…");
-const ins=await sb.from("trails").insert({author:uname(),name:r.name,difficulty:r.diff,notes:r.notes||null,km:r.km,gain:r.gain,duration_s:r.time,coords:r.c,waypoints:r.w||[]}).select("id").single();
+const row={author:uname(),name:r.name,difficulty:r.diff,notes:r.notes||null,km:r.km,gain:r.gain,duration_s:r.time,coords:r.c,waypoints:r.w||[]};let ins=await sb.from("trails").insert({...row,start_lat:r.c[0][1],start_lon:r.c[0][0]}).select("id").single();if(ins.error&&/start_/.test(ins.error.message))ins=await sb.from("trails").insert(row).select("id").single();
 if(ins.error){sm("Could not upload: "+ins.error.message);$("sgo").disabled=false;return}
 const tid=ins.data.id,rows=[];let n=0;
 for(const f of fs){n++;sm("Uploading photo "+n+" of "+fs.length+"…");try{const b=await shrink(f),p=sess.user.id+"/"+tid+"/"+crypto.randomUUID()+".jpg",u=await sb.storage.from("trail-photos").upload(p,b,{contentType:"image/jpeg"});if(!u.error)rows.push({trail_id:tid,path:p})}catch(e){}}
 if(rows.length)await sb.from("photos").insert(rows);
 const a=load(),x=a.find(q=>q.id==r.id);if(x){x.shared=tid;store(a);renderMine()}
 sm("Done! "+rows.length+" photo(s) uploaded. Your trail now waits for admin approval.");setTimeout(()=>$("shr").style.display="none",2200)};
-const cardC=(t,adm)=>`<div class="rc"><div><b>${esc(t.name)}</b><div class="rm">${t.km} km · ${t.gain} m climb · ${esc(t.difficulty||"")} · by ${esc(t.author||"hiker")} · ${(t.photos||[]).length} photos · ${avg(t)}</div></div><div class="ra"><button data-a="cv" data-i="${esc(t.id)}">View</button>${adm?`<button data-a="ok" data-i="${esc(t.id)}">Approve</button><button data-a="no" data-i="${esc(t.id)}">Reject</button>`:""}</div></div>`;
+const cardC=(t,adm)=>`<div class="rc"><div><b>${esc(t.name)}</b><div class="rm">${t.km} km · ${t.gain} m climb · ${esc(t.difficulty||"")} · by ${esc(t.author||"hiker")} · ${(t.photos||[]).length} photos · ${avg(t)}${t._d!=null?" · "+t._d.toFixed(t._d<10?1:0)+" km away":""}</div></div><div class="ra"><button data-a="cv" data-i="${esc(t.id)}">View</button>${adm?"":`<button data-a="fv" data-i="c${esc(t.id)}">${favOn("c"+t.id)?"★":"☆"}</button>`}${adm?`<button data-a="ok" data-i="${esc(t.id)}">Approve</button><button data-a="no" data-i="${esc(t.id)}">Reject</button>`:""}</div></div>`;
 const SEL="id,name,difficulty,notes,km,gain,author,photos(path),ratings(stars)";
 async function loadComm(){if(!sb)return;const r=await sb.from("trails").select(SEL).eq("status","approved").order("created_at",{ascending:false}).limit(30);if(r.error||!r.data)return;
 $("ch").style.display=r.data.length?"block":"none";$("comm").innerHTML=r.data.map(t=>cardC(t,false)).join("")}
@@ -453,4 +460,41 @@ sh.querySelector(".grid").addEventListener("click",()=>sSet(!sOpen));
 new ResizeObserver(()=>{if(!sDrag)sApply()}).observe(sh);
 $("start").addEventListener("click",()=>{if(watch!=null)sSet(false)});
 const _ot2=openTrail;openTrail=function(t){_ot2(t);sOpen=false;sh.classList.remove("anim");requestAnimationFrame(()=>{sApply();requestAnimationFrame(()=>sh.classList.add("anim"))})};
+
+/* ---- search, filters, sort, near me, favourites ---- */
+const FK="np_fav";let FAV=new Set();try{FAV=new Set(JSON.parse(localStorage.getItem(FK)||"[]"))}catch(e){}
+function favOn(k){return FAV.has(k)}
+function toggleFav(k){FAV.has(k)?FAV.delete(k):FAV.add(k);try{localStorage.setItem(FK,JSON.stringify([...FAV]))}catch(e){}}
+const F={q:"",set:new Set(),sort:"def",pos:null};let COM=[];
+const hv=(a,b,c,d)=>{const R=6371,p=Math.PI/180,x=Math.sin((c-a)*p/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin((d-b)*p/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const distTo=(la,lo)=>F.pos&&la!=null&&lo!=null?hv(F.pos.lat,F.pos.lon,la,lo):null;
+function passes(o){const S=F.set;
+if(F.q){const q=F.q.toLowerCase();if(!(o.name.toLowerCase().includes(q)||(o.author||"").toLowerCase().includes(q)))return false}
+const ds=["Easy","Moderate","Hard"].filter(x=>S.has(x));if(ds.length&&!ds.includes(o.diff))return false;
+const sh=S.has("short"),lg=S.has("long");if((sh||lg)&&!((sh&&o.km<3)||(lg&&o.km>6)))return false;
+const of=S.has("official"),cm=S.has("comm");if(of!==cm&&((of&&o.src!="official")||(cm&&o.src!="comm")))return false;
+if(S.has("fav")&&!FAV.has(o.key))return false;return true}
+function sortItems(a,km,rt){const s=F.sort;if(s=="near")a.sort((x,y)=>((x.d==null)-(y.d==null))||(x.d-y.d));else if(s=="rate")a.sort((x,y)=>rt(y)-rt(x));else if(s=="short")a.sort((x,y)=>km(x)-km(y));else if(s=="long")a.sort((x,y)=>km(y)-km(x))}
+const W=[...$("list").children].map((el,i)=>({t:T[i],el}));
+W.forEach(w=>{const b=document.createElement("button");b.className="fav";b.textContent=FAV.has(w.t.id)?"★":"☆";b.setAttribute("aria-label","Favourite");
+b.onclick=e=>{e.stopPropagation();toggleFav(w.t.id);b.textContent=FAV.has(w.t.id)?"★":"☆";if(F.set.has("fav"))applyAll()};w.el.appendChild(b)});
+function applyBuiltin(){const it=W.map(w=>{const st=w.t.c[w.t.p||0];return{w,o:{name:w.t.name,km:w.t.km,diff:diff(w.t),src:"official",key:w.t.id},d:distTo(st[1],st[0])}}).filter(x=>passes(x.o));
+sortItems(it,x=>x.o.km,()=>0);W.forEach(w=>w.el.style.display="none");
+it.forEach(x=>{x.w.el.style.display="";$("list").appendChild(x.w.el);let s=x.w.el.querySelector(".dst");if(!s){s=document.createElement("span");s.className="dst";x.w.el.querySelector(".chips").appendChild(s)}
+s.textContent=x.d!=null?x.d.toFixed(x.d<10?1:0)+" km away":"";s.style.display=x.d!=null?"":"none"});return it.length}
+function renderComm(){const it=COM.map(t=>({t,o:{name:t.name,km:+t.km||0,diff:t.difficulty,src:"comm",key:"c"+t.id,author:t.author},d:distTo(t.start_lat,t.start_lon)})).filter(x=>passes(x.o));
+sortItems(it,x=>+x.t.km||0,x=>{const r=x.t.ratings||[];return r.length?r.reduce((a,q)=>a+q.stars,0)/r.length:0});
+$("ch").style.display=it.length?"block":"none";$("comm").innerHTML=it.map(x=>cardC({...x.t,_d:x.d},false)).join("");return it.length}
+function applyAll(){const a=applyBuiltin(),b=renderComm();$("none").style.display=(a+b==0)?"block":"none"}
+async function loadComm(){if(!sb)return;let r=await sb.from("trails").select(SEL+",start_lat,start_lon").eq("status","approved").order("created_at",{ascending:false}).limit(100);
+if(r.error)r=await sb.from("trails").select(SEL).eq("status","approved").order("created_at",{ascending:false}).limit(100);
+if(r.error||!r.data)return;COM=r.data;applyAll()}
+function locate(){if(!navigator.geolocation){alert("GPS is not available here.");return}$("nm").textContent="Locating…";
+navigator.geolocation.getCurrentPosition(p=>{F.pos={lat:p.coords.latitude,lon:p.coords.longitude};F.sort="near";$("srt").value="near";$("nm").textContent="Near me";applyAll()},()=>{$("nm").textContent="Near me";alert("Could not get your location. Allow location access and try again.")},{enableHighAccuracy:false,timeout:12000,maximumAge:60000})}
+$("q").oninput=e=>{F.q=e.target.value.trim();applyAll()};
+$("fc").onclick=e=>{const k=e.target.dataset.f;if(!k)return;F.set.has(k)?F.set.delete(k):F.set.add(k);e.target.classList.toggle("on",F.set.has(k));applyAll()};
+$("srt").onchange=e=>{F.sort=e.target.value;if(F.sort=="near"&&!F.pos)locate();else applyAll()};
+$("nm").onclick=locate;
+$("comm").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.a=="fv"){toggleFav(b.dataset.i);renderComm()}});
+applyAll();
 </script></body></html>
