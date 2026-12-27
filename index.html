@@ -97,6 +97,10 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 .tilt{position:relative}.fav{position:absolute;top:12px;right:12px;z-index:4;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.88);font-size:20px;line-height:1;color:#E0A100;box-shadow:0 6px 12px -6px rgba(0,0,0,.5)}
 .dst{background:#E3F1E7!important}
 .wpm{font-size:20px;line-height:1;background:#fff;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 8px rgba(0,0,0,.4);border:2px solid #B7872A}
+.pcv{position:relative;height:120px;margin:-18px -18px 46px;border-radius:22px 22px 0 0;background:linear-gradient(135deg,#7FB09C,#2F6B45) center/cover}
+.pcb{position:absolute;right:10px;top:10px}
+.pav{position:absolute;left:18px;bottom:-40px;width:84px;height:84px;border-radius:50%;border:4px solid #fff;background:#CFE3EC;overflow:hidden;display:flex;align-items:center;justify-content:center;font:700 34px Georgia,serif;color:#2F6B45;cursor:pointer;box-shadow:0 6px 12px -6px rgba(0,0,0,.5)}
+.pav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
 </style></head><body>
 <div id="bg"><svg class="fx m1" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V120L60 70L110 112L170 42L240 105L300 60L360 100L400 78V200Z" fill="#C3D9D4"/></svg><svg class="fx m2" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V140L70 96L130 130L200 76L270 128L330 92L400 125V200Z" fill="#8DB8A5"/></svg><svg class="fx m3" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V160L80 126L150 152L220 112L300 150L360 128L400 148V200Z" fill="#3E7B57"/></svg><i class="mist a"></i><i class="mist b"></i>
 <video id="bgv" muted loop playsinline autoplay preload="auto" poster="hero.png"><source src="hero.mp4" type="video/mp4"></video><div class="bgov"></div></div>
@@ -131,7 +135,7 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 <div class="mdl" id="wxm"><div><h3>Weather: <span id="wxt"></span></h3><div id="wxb"></div>
 <p class="pnote" style="margin:10px 0">Mountain weather changes fast. Check again before you start. Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>. Temperatures are adjusted to the trail's highest point.</p>
 <div class="row"><button class="alt" id="wxx">Close</button></div></div></div>
-<div class="mdl" id="prm"><div><h3 id="prn">Profile</h3><div class="msg" id="pre"></div><div class="grid" id="pst"></div><h4 style="margin:6px 0 8px;font-family:Georgia,serif">Badges</h4><div id="pbd"></div>
+<div class="mdl" id="prm"><div><div class="pcv" id="pcv"><button class="lite-btn pcb" id="pcb">Change cover</button><div class="pav" id="pav"><span id="pai"></span><img id="pim" alt="Profile photo"></div></div><input type="file" id="pfa" accept="image/*" hidden><input type="file" id="pfc" accept="image/*" hidden><h3 id="prn">Profile</h3><div class="msg" id="pre"></div><div class="msg" id="pmsg">Tap your photo to change it.</div><div class="grid" id="pst"></div><h4 style="margin:6px 0 8px;font-family:Georgia,serif">Badges</h4><div id="pbd"></div>
 <div class="row" style="margin-top:6px"><button class="alt" id="pro">Log out</button><button class="alt" id="prx">Close</button></div>
 <div class="row" style="margin-top:10px"><button class="alt" id="prd" style="color:#B4512B">Delete my account</button></div></div></div>
 <div class="mdl" id="rpm"><div><h3>Set a new password</h3><label>New password (6+ characters)<input id="rpp" type="password" autocomplete="new-password"></label><div class="msg" id="rpe"></div><div class="row"><button class="go" id="rps">Save password</button></div></div></div>
@@ -383,14 +387,14 @@ $("aG").onclick=async()=>{const r=await sb.auth.signInWithOAuth({provider:"googl
 if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())$("aG").parentNode.style.display="none";
 $("rps").onclick=async()=>{const p=$("rpp").value;if(p.length<6){$("rpe").textContent="Use at least 6 characters.";return}const r=await sb.auth.updateUser({password:p});if(r.error){$("rpe").textContent=r.error.message;return}$("rpm").style.display="none";$("rpp").value="";alert("Password changed. You are logged in.")};
 function openProf(){const a=load(),km=a.reduce((s,r)=>s+(+r.km||0),0),g=a.reduce((s,r)=>s+(+r.gain||0),0),tm=a.reduce((s,r)=>s+(+r.time||0),0),wp=a.reduce((s,r)=>s+((r.w||[]).length),0),sh=a.filter(r=>r.shared).length;
-$("prn").textContent=uname();$("pre").textContent=sess.user.email;
+$("prn").textContent=uname();$("pre").textContent=sess.user.email;showProfImgs();$("pmsg").textContent="Tap your photo to change it.";
 $("pst").innerHTML=[[a.length,"Trails"],[km.toFixed(1)+" km","Distance"],[Math.round(g)+" m","Climb"],[hm(tm),"Time"]].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
 const B=[["First steps","Record your first trail",a.length>=1],["Trail regular","Record 5 trails",a.length>=5],["10 km","10 km recorded in total",km>=10],["50 km","50 km in total",km>=50],["100 km","100 km in total",km>=100],["Climber","500 m total climb",g>=500],["High climber","2,000 m total climb",g>=2000],["Summit seeker","5,000 m total climb",g>=5000],["Trail scout","Add 5 waypoints",wp>=5],["Contributor","Share a trail",sh>=1]];
 $("pbd").innerHTML=B.map(b=>`<span class="bdg${b[2]?" on":""}">${b[2]?"★":"○"} ${b[0]}<small>${b[1]}</small></span>`).join("");$("prm").style.display="flex"}
 $("prx").onclick=()=>$("prm").style.display="none";
 $("pro").onclick=()=>{$("prm").style.display="none";sb.auth.signOut()};
 $("prd").onclick=async()=>{if(!confirm("Delete your account? Your shared trails, photos, ratings and comments are removed permanently. Recordings saved on this phone stay."))return;if(!confirm("This cannot be undone. Delete now?"))return;
-const ph=await sb.from("photos").select("path").eq("user_id",sess.user.id);if(ph.data&&ph.data.length)await sb.storage.from("trail-photos").remove(ph.data.map(p=>p.path));
+const ph=await sb.from("photos").select("path").eq("user_id",sess.user.id),pmd=sess.user.user_metadata||{},pps=(ph.data||[]).map(p=>p.path).concat([pmd.avatar,pmd.cover].filter(Boolean));if(pps.length)await sb.storage.from("trail-photos").remove(pps);
 const r=await sb.rpc("delete_my_account");if(r.error){alert("Could not delete: "+r.error.message);return}await sb.auth.signOut();$("prm").style.display="none";alert("Your account was deleted.")};
 /* ---- ratings, comments, share link ---- */
 function avg(t){const r=t.ratings||[];return r.length?(r.reduce((a,x)=>a+x.stars,0)/r.length).toFixed(1)+"★ ("+r.length+")":"no ratings yet"}
@@ -501,4 +505,19 @@ applyAll();
 
 const WPI={viewpoint:"🏔️",water:"💧",waterfall:"💦",hazard:"⚠️",leeches:"🐛","rest spot":"🪑",camp:"🏕️",food:"🍵",photo:"📸",parking:"🅿️",temple:"🛕",other:"📍"};
 function wpMk(w){const e=document.createElement("div");e.className="wpm";e.textContent=WPI[String(w.type).toLowerCase()]||"📍";return new maplibregl.Marker({element:e}).setLngLat([w.lon,w.lat]).setPopup(new maplibregl.Popup({offset:18}).setText(e.textContent+" "+w.type))}
+
+/* ---- profile photo and cover ---- */
+function showProfImgs(){const md=(sess&&sess.user.user_metadata)||{};$("pai").textContent=(uname()||"?").charAt(0).toUpperCase();
+$("pim").style.display=md.avatar?"block":"none";if(md.avatar)$("pim").src=pub(md.avatar);
+$("pcv").style.backgroundImage=md.cover?"url('"+pub(md.cover)+"')":""}
+async function cropBlob(f,w,h){const b=await createImageBitmap(f,{imageOrientation:"from-image"}),k=Math.max(w/b.width,h/b.height),sw=w/k,sh=h/k,c=document.createElement("canvas");c.width=w;c.height=h;
+c.getContext("2d").drawImage(b,(b.width-sw)/2,(b.height-sh)/2,sw,sh,0,0,w,h);return new Promise(r=>c.toBlob(r,"image/jpeg",.82))}
+async function setProfImg(kind,file){const pm=$("pmsg");pm.textContent="Uploading…";
+try{const blob=await cropBlob(file,kind=="avatar"?480:1200,kind=="avatar"?480:500),old=(sess.user.user_metadata||{})[kind],path=sess.user.id+"/"+kind+"-"+Date.now()+".jpg",
+up=await sb.storage.from("trail-photos").upload(path,blob,{contentType:"image/jpeg"});if(up.error){pm.textContent=up.error.message;return}
+const md={};md[kind]=path;const u=await sb.auth.updateUser({data:md});if(u.error){pm.textContent=u.error.message;return}
+if(old)await sb.storage.from("trail-photos").remove([old]);await refreshAuth();showProfImgs();pm.textContent="Saved."}catch(e){pm.textContent="Could not use that photo. Try another one."}}
+$("pav").onclick=()=>$("pfa").click();$("pcb").onclick=()=>$("pfc").click();
+$("pfa").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)setProfImg("avatar",f)};
+$("pfc").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)setProfImg("cover",f)};
 </script></body></html>
