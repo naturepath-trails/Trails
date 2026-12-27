@@ -96,6 +96,7 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 .srt{display:flex;gap:8px;align-items:center;margin-top:6px}#srt{flex:1;padding:10px;border:0;border-radius:12px;background:rgba(255,255,255,.88);font:inherit}
 .tilt{position:relative}.fav{position:absolute;top:12px;right:12px;z-index:4;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.88);font-size:20px;line-height:1;color:#E0A100;box-shadow:0 6px 12px -6px rgba(0,0,0,.5)}
 .dst{background:#E3F1E7!important}
+.wpm{font-size:20px;line-height:1;background:#fff;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 8px rgba(0,0,0,.4);border:2px solid #B7872A}
 </style></head><body>
 <div id="bg"><svg class="fx m1" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V120L60 70L110 112L170 42L240 105L300 60L360 100L400 78V200Z" fill="#C3D9D4"/></svg><svg class="fx m2" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V140L70 96L130 130L200 76L270 128L330 92L400 125V200Z" fill="#8DB8A5"/></svg><svg class="fx m3" viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 200V160L80 126L150 152L220 112L300 150L360 128L400 148V200Z" fill="#3E7B57"/></svg><i class="mist a"></i><i class="mist b"></i>
 <video id="bgv" muted loop playsinline autoplay preload="auto" poster="hero.png"><source src="hero.mp4" type="video/mp4"></video><div class="bgov"></div></div>
@@ -113,7 +114,7 @@ canvas{width:100%;height:80px;display:block;margin:4px 0 12px}
 <div class="top"><button class="pill" id="rback">Back</button><div class="pill title">Record a trail</div></div>
 <button class="sosb" id="sos2">SOS</button><div class="sheet"><div id="rinfo">Press Start when you begin walking.</div>
 <div class="grid"><div><b id="r1">0.00 km</b><span>Distance</span></div><div><b id="r2">0 m</b><span>Climb</span></div><div><b id="r3">00:00</b><span>Time</span></div><div><b id="r4">0</b><span>Points</span></div></div>
-<div id="wpp"><span>Viewpoint</span><span>Water</span><span>Hazard</span><span>Rest spot</span><span>Other</span></div>
+<div id="wpp"><span data-t="Viewpoint">🏔️ Viewpoint</span><span data-t="Water">💧 Water</span><span data-t="Waterfall">💦 Waterfall</span><span data-t="Hazard">⚠️ Hazard</span><span data-t="Leeches">🐛 Leeches</span><span data-t="Rest spot">🪑 Rest spot</span><span data-t="Camp">🏕️ Camp</span><span data-t="Food">🍵 Food</span><span data-t="Photo">📸 Photo</span><span data-t="Parking">🅿️ Parking</span><span data-t="Temple">🛕 Temple</span><span data-t="Other">📍 Other</span></div>
 <div class="row"><button class="go" id="rmain">Start</button><button class="alt" id="rwp">Waypoint</button><button class="alt" id="rfin">Finish</button></div></div>
 <div id="rform"><div><h3>Save your trail</h3><label>Name<input id="nm"></label><label>Difficulty<select id="fd"><option>Easy</option><option>Moderate</option><option>Hard</option></select></label><label>Notes (conditions, tips, hazards)<textarea id="fn" rows="3"></textarea></label>
 <div class="row"><button class="go" id="fsave">Save</button><button class="alt" id="fdis">Discard</button></div></div></div></section>
@@ -176,7 +177,7 @@ map.on("load",()=>{map.addSource("trail",{type:"geojson",data:{type:"FeatureColl
 map.addLayer({id:"case",type:"line",source:"trail",paint:{"line-color":"#fff","line-width":8},layout:{"line-cap":"round","line-join":"round"}});
 map.addLayer({id:"line",type:"line",source:"trail",filter:["==",["get","d"],0],paint:{"line-color":"#B4512B","line-width":4.5},layout:{"line-cap":"round","line-join":"round"}});map.addLayer({id:"drive",type:"line",source:"trail",filter:["==",["get","d"],1],paint:{"line-color":"#5B7F95","line-width":3.5,"line-dasharray":[2,2]}});
 map.loaded_=1;if(cur)show()})}
-let ends=[];function show(){ends.forEach(m=>m.remove());ends=[cur.c[cur.p||0],cur.c[cur.c.length-1]].concat(cur.p?[cur.c[0]]:[]).map((p,i)=>new maplibregl.Marker({color:i==1?"#B4512B":i?"#5B7F95":"#2F6B45"}).setLngLat([p[0],p[1]]).addTo(map));ends=ends.concat((cur.w||[]).map(w=>new maplibregl.Marker({color:"#B7872A"}).setLngLat([w.lon,w.lat]).setPopup(new maplibregl.Popup().setText(w.type)).addTo(map)));const q=cur.p||0,xy=a=>a.map(p=>[p[0],p[1]]);map.getSource("trail").setData({type:"FeatureCollection",features:[{type:"Feature",properties:{d:0},geometry:{type:"LineString",coordinates:xy(cur.c.slice(q))}}].concat(q?[{type:"Feature",properties:{d:1},geometry:{type:"LineString",coordinates:xy(cur.c.slice(0,q+1))}}]:[])});
+let ends=[];function show(){ends.forEach(m=>m.remove());ends=[cur.c[cur.p||0],cur.c[cur.c.length-1]].concat(cur.p?[cur.c[0]]:[]).map((p,i)=>new maplibregl.Marker({color:i==1?"#B4512B":i?"#5B7F95":"#2F6B45"}).setLngLat([p[0],p[1]]).addTo(map));ends=ends.concat((cur.w||[]).map(w=>wpMk(w).addTo(map)));const q=cur.p||0,xy=a=>a.map(p=>[p[0],p[1]]);map.getSource("trail").setData({type:"FeatureCollection",features:[{type:"Feature",properties:{d:0},geometry:{type:"LineString",coordinates:xy(cur.c.slice(q))}}].concat(q?[{type:"Feature",properties:{d:1},geometry:{type:"LineString",coordinates:xy(cur.c.slice(0,q+1))}}]:[])});
 const b=new maplibregl.LngLatBounds();cur.c.forEach(p=>b.extend([p[0],p[1]]));
 set3d(is3d);map.fitBounds(b,{padding:{top:90,bottom:150,left:40,right:40},pitch:is3d?60:0,bearing:is3d?-20:0,duration:0})}
 function set3d(on){is3d=on&&!lite;$("d3").textContent=is3d?"3D":"2D";map.setTerrain(is3d?DEM:null);map.easeTo({pitch:is3d?60:0,duration:600})}
@@ -256,8 +257,8 @@ $("recbtn").onclick=openRec;
 $("rmain").onclick=()=>{if(!R.on)begin();else{R.paused=!R.paused;$("rmain").textContent=R.paused?"Resume":"Pause";$("rinfo").textContent=R.paused?"Paused":"Recording… keep the screen on."}};
 $("rwp").onclick=()=>{$("wpp").style.display=$("wpp").style.display=="flex"?"none":"flex"};
 $("wpp").onclick=e=>{if(e.target.tagName!="SPAN")return;const l=R.c[R.c.length-1];if(!l){$("rinfo").textContent="Waiting for a GPS fix before adding a waypoint.";return}
-const w={lat:+l[1].toFixed(6),lon:+l[0].toFixed(6),type:e.target.textContent,t:Date.now()};R.w.push(w);
-rwm.push(new maplibregl.Marker({color:"#B7872A"}).setLngLat([w.lon,w.lat]).setPopup(new maplibregl.Popup().setText(w.type)).addTo(rmap));$("wpp").style.display="none";$("rinfo").textContent="Waypoint added: "+w.type;draft()};
+const w={lat:+l[1].toFixed(6),lon:+l[0].toFixed(6),type:e.target.dataset.t,t:Date.now()};R.w.push(w);
+rwm.push(wpMk(w).addTo(rmap));$("wpp").style.display="none";$("rinfo").textContent="Waypoint added: "+w.type;draft()};
 $("rfin").onclick=()=>{if(R.c.length<5){alert("Too short to save. Walk a little further first.");return}
 stopR();$("nm").value="My trail "+new Date().toLocaleDateString();$("rform").style.display="flex"};
 $("fsave").onclick=()=>{const c=R.c.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6),Math.round(p[2])]),z=c.map(p=>p[2]),a=load();
@@ -497,4 +498,7 @@ $("srt").onchange=e=>{F.sort=e.target.value;if(F.sort=="near"&&!F.pos)locate();e
 $("nm").onclick=locate;
 $("comm").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.a=="fv"){toggleFav(b.dataset.i);renderComm()}});
 applyAll();
+
+const WPI={viewpoint:"🏔️",water:"💧",waterfall:"💦",hazard:"⚠️",leeches:"🐛","rest spot":"🪑",camp:"🏕️",food:"🍵",photo:"📸",parking:"🅿️",temple:"🛕",other:"📍"};
+function wpMk(w){const e=document.createElement("div");e.className="wpm";e.textContent=WPI[String(w.type).toLowerCase()]||"📍";return new maplibregl.Marker({element:e}).setLngLat([w.lon,w.lat]).setPopup(new maplibregl.Popup({offset:18}).setText(e.textContent+" "+w.type))}
 </script></body></html>
