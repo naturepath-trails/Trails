@@ -290,7 +290,7 @@ const gpx=r=>`<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="
 const kml=r=>`<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${esc(r.name)}</name>${(r.w||[]).map(w=>`<Placemark><name>${esc(w.type)}</name><Point><coordinates>${w.lon},${w.lat},0</coordinates></Point></Placemark>`).join("")}<Placemark><name>${esc(r.name)}</name><LineString><altitudeMode>absolute</altitudeMode><coordinates>${r.c.map(p=>p.join(",")).join(" ")}</coordinates></LineString></Placemark></Document></kml>`;
 function dl(n,x,t){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([x],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 function renderMine(){const a=load();$("myh").style.display=a.length?"block":"none";
-$("mine").innerHTML=a.map(r=>`<div class="rc"><div><b>${esc(r.name)}</b><div class="rm">${r.km} km · ${r.gain} m climb · ${hm(r.time||0)} · ${esc(r.date)}${r.w&&r.w.length?" · "+r.w.length+" waypoints":""}</div></div><div class="ra"><button data-a="v" data-i="${r.id}">View</button><button data-a="g" data-i="${r.id}">GPX</button><button data-a="k" data-i="${r.id}">KML</button><button data-a="s" data-i="${r.id}">${r.shared?"Shared ✓":"Share"}</button><button data-a="d" data-i="${r.id}">Delete</button></div></div>`).join("")}
+$("mine").innerHTML=a.map(r=>`<div class="rc"><div><b>${esc(r.name)}</b><div class="rm">${r.km} km · ${r.gain} m climb · ${hm(r.time||0)} · ${esc(r.date)}${r.w&&r.w.length?" · "+r.w.length+" waypoints":""}</div></div><div class="ra"><button data-a="v" data-i="${r.id}">View</button><button data-a="g" data-i="${r.id}">GPX</button><button data-a="k" data-i="${r.id}">KML</button><button data-a="s" data-i="${r.id}">${r.shared?"Shared ✓ · Remove":"Share"}</button><button data-a="d" data-i="${r.id}">Delete</button></div></div>`).join("")}
 $("mine").onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=load(),r=a.find(x=>String(x.id)==b.dataset.i);if(!r)return;
 if(b.dataset.a=="v")openTrail({id:"r"+r.id,name:r.name,km:r.km,gain:r.gain,drive:0,p:0,lo:r.lo,hi:r.hi,c:r.c,w:r.w});
 else if(b.dataset.a=="g")dl(r.name.replace(/\W+/g,"_")+".gpx",gpx(r),"application/gpx+xml");
@@ -327,7 +327,7 @@ const r=await sb.auth.signUp({email:$("ae").value.trim(),password:$("ap").value,
 if(!r.data.session){am("Account created. Now press Log in.");return}$("auth").style.display="none";$("ap").value="";if(pendS){const x=pendS;pendS=null;setTimeout(()=>shareRec(x),300)}};
 async function shrink(f){const b=await createImageBitmap(f,{imageOrientation:"from-image"}),k=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext("2d").drawImage(b,0,0,c.width,c.height);
 let q=.72,o=await new Promise(r=>c.toBlob(r,"image/jpeg",q));while(o.size>900000&&q>.3){q-=.12;o=await new Promise(r=>c.toBlob(r,"image/jpeg",q))}return o}
-function shareRec(r){if(!sb){alert("Online services are not available.");return}if(r.shared){alert("This trail was already shared. It appears once the admin approves it.");return}
+function shareRec(r){if(!sb){alert("Online services are not available.");return}if(r.shared){rmShared(r);return}
 if(!sess){pendS=r;am("Log in or sign up to share your trail.");$("auth").style.display="flex";return}curS=r;$("sht").textContent=r.name;$("sf").value="";sm("");$("sgo").disabled=false;$("shr").style.display="flex"}
 $("sx").onclick=()=>$("shr").style.display="none";
 $("sgo").onclick=async()=>{const r=curS;if(!r||!sess)return;const fs=[...$("sf").files].slice(0,8);$("sgo").disabled=true;sm("Uploading trail…");
@@ -338,8 +338,8 @@ for(const f of fs){n++;sm("Uploading photo "+n+" of "+fs.length+"…");try{const
 if(rows.length)await sb.from("photos").insert(rows);
 const a=load(),x=a.find(q=>q.id==r.id);if(x){x.shared=tid;store(a);renderMine()}
 sm("Done! "+rows.length+" photo(s) uploaded. Your trail now waits for admin approval.");setTimeout(()=>$("shr").style.display="none",2200)};
-const cardC=(t,adm)=>`<div class="rc"><div><b>${esc(t.name)}</b><div class="rm">${t.km} km · ${t.gain} m climb · ${esc(t.difficulty||"")} · by ${esc(t.author||"hiker")} · ${(t.photos||[]).length} photos · ${avg(t)}${t._d!=null?" · "+t._d.toFixed(t._d<10?1:0)+" km away":""}</div></div><div class="ra"><button data-a="cv" data-i="${esc(t.id)}">View</button>${adm?"":`<button data-a="fv" data-i="c${esc(t.id)}">${favOn("c"+t.id)?"★":"☆"}</button>`}${adm?`<button data-a="ok" data-i="${esc(t.id)}">Approve</button><button data-a="no" data-i="${esc(t.id)}">Reject</button>`:""}</div></div>`;
-const SEL="id,name,difficulty,notes,km,gain,author,photos(path),ratings(stars)";
+const cardC=(t,adm)=>`<div class="rc"><div><b>${esc(t.name)}</b><div class="rm">${t.km} km · ${t.gain} m climb · ${esc(t.difficulty||"")} · by ${esc(t.author||"hiker")} · ${(t.photos||[]).length} photos · ${avg(t)}${t._d!=null?" · "+t._d.toFixed(t._d<10?1:0)+" km away":""}</div></div><div class="ra"><button data-a="cv" data-i="${esc(t.id)}">View</button>${adm?"":`<button data-a="fv" data-i="c${esc(t.id)}">${favOn("c"+t.id)?"★":"☆"}</button>`}${adm?`<button data-a="ok" data-i="${esc(t.id)}">Approve</button><button data-a="no" data-i="${esc(t.id)}">Reject</button>`:""}${!adm&&sess&&(isAdm||t.user_id==sess.user.id)?`<button data-a="no" data-i="${esc(t.id)}">Delete</button>`:""}</div></div>`;
+const SEL="id,user_id,name,difficulty,notes,km,gain,author,photos(path),ratings(stars)";
 async function loadComm(){if(!sb)return;const r=await sb.from("trails").select(SEL).eq("status","approved").order("created_at",{ascending:false}).limit(30);if(r.error||!r.data)return;
 $("ch").style.display=r.data.length?"block":"none";$("comm").innerHTML=r.data.map(t=>cardC(t,false)).join("")}
 async function loadAdm(){$("ah").style.display="none";$("adm").innerHTML="";if(!sb||!isAdm)return;
@@ -352,7 +352,7 @@ const d=r.data,z=d.coords.map(p=>p[2]);openTrail({id:"c"+id,cid:id,name:d.name,k
 async function onC(e){const b=e.target.closest("button");if(!b||!sb)return;const a=b.dataset.a,id=b.dataset.i;
 if(a=="cv")viewC(id);
 else if(a=="ok"){const r=await sb.from("trails").update({status:"approved"}).eq("id",id);if(r.error)alert(r.error.message);loadComm();loadAdm()}
-else if(a=="no"){if(!confirm("Remove this trail and its photos permanently?"))return;const ph=await sb.from("photos").select("path").eq("trail_id",id);if(ph.data&&ph.data.length)await sb.storage.from("trail-photos").remove(ph.data.map(p=>p.path));const r=await sb.from("trails").delete().eq("id",id);if(r.error)alert(r.error.message);loadComm();loadAdm()}
+else if(a=="no"){if(!confirm("Remove this trail and its photos permanently?"))return;const ph=await sb.from("photos").select("path").eq("trail_id",id);if(ph.data&&ph.data.length)await sb.storage.from("trail-photos").remove(ph.data.map(p=>p.path));const r=await sb.from("trails").delete().eq("id",id);if(r.error)alert(r.error.message);const L=load(),y=L.find(q=>q.shared==id);if(y){delete y.shared;store(L);renderMine()}loadComm();loadAdm()}
 else if(a=="rx"){await sb.from("reports").delete().eq("id",b.dataset.r);loadAdm()}}
 $("comm").onclick=onC;$("adm").onclick=onC;
 $("rep").onclick=async()=>{if(!sess){alert("Please log in to report a trail.");return}const w=prompt("Why are you reporting this trail?");if(!w)return;const r=await sb.from("reports").insert({trail_id:cur.cid,reason:w.slice(0,500)});alert(r.error?"Could not send: "+r.error.message:"Thank you. Your report was sent.")};
@@ -613,4 +613,13 @@ $("adm").addEventListener("click",async e=>{const b=e.target.closest("button");i
 if(a=="pv")openPost(id);
 else if(a=="pd"){if(confirm("Remove this post?")){await delPost(id);loadAdm()}}
 else if(a=="cd"){if(confirm("Remove this comment?")){await sb.from("post_comments").delete().eq("id",id);loadAdm()}}});
+
+/* ---- remove one of my shared trails from the community ---- */
+async function rmShared(r){if(!sb)return;if(!sess){am("Log in to manage your shared trails.");$("auth").style.display="flex";return}
+if(!confirm("This trail is shared with the community. Remove it and its photos from the community? (Your recording stays on this phone.)"))return;
+const ph=await sb.from("photos").select("path").eq("trail_id",r.shared);if(ph.data&&ph.data.length)await sb.storage.from("trail-photos").remove(ph.data.map(p=>p.path));
+const d=await sb.from("trails").delete().eq("id",r.shared).select("id");
+if(d.error){alert("Could not remove: "+d.error.message);return}
+if(!d.data||!d.data.length){if(!confirm("The community copy was not found (it may already be removed, or it belongs to another account). Mark this recording as not shared?"))return}
+const a=load(),x=a.find(q=>q.id==r.id);if(x){delete x.shared;store(a);renderMine()}loadComm();loadAdm();alert("Done.")}
 </script></body></html>
